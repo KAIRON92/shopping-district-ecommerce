@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Notifications | SHOPPING DISTRICT</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- External CSS -->
+  <link rel="stylesheet" href="notification.css">
+</head>
+<body>
+
+<!-- Header with two-color linear gradient -->
+<header class="main-header">
+  <div class="logo">
+    <a href="#"><i class="fas fa-store"></i> SHOPPING DISTRICT</a>
+  </div>
+  <nav class="nav-links">
+    <a href="#"><i class="fas fa-home"></i> Home</a>
+    <a href="#"><i class="fas fa-shopping-cart"></i> Cart</a>
+    <a href="#"><i class="fas fa-box"></i> Orders</a>
+    <a href="#" class="active"><i class="fas fa-bell"></i> Notifications</a>
+  </nav>
+  <div class="menu-icon" id="mobileMenu">
+    <i class="fas fa-bars"></i>
+  </div>
+</header>
+
+<main class="notifications-container">
+  <div class="page-header">
+    <h1><i class="fas fa-bell"></i> Notifications</h1>
+    <p>Stay updated with your orders and offers</p>
+  </div>
+
+  <!-- Notification Filters -->
+  <div class="notification-filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="order">Order Updates</button>
+    <button class="filter-btn" data-filter="offer">Offers & Alerts</button>
+    <button class="filter-btn" data-filter="security">Security</button>
+  </div>
+
+  <!-- FLOATING CONTAINER WITH INSIDE SCROLLING -->
+  <div class="floating-notifications-container">
+    <div class="scroll-container notifications-scroll" id="notificationsScrollContainer">
+      <div class="notifications-list" id="notificationsList">
+        <!-- Notifications will be dynamically inserted here -->
+      </div>
+      
+      <!-- Mark all read button at bottom -->
+      <div class="mark-all-read-container" id="markAllReadContainer" style="display: none;">
+        <button class="btn-mark-all-read" id="markAllReadBtn">
+          <i class="fas fa-check-double"></i> Mark all as read
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>© SHOPPING DISTRICT — Your trusted online store | <a href="#">Privacy</a> | <a href="#">Terms</a></p>
+</footer>
+
+<script src="notification.js"></script>
+</body>
+</html>

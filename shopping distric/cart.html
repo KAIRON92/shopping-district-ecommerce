@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | Shopping District</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="cart.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo" onclick="location.href='index.html'"><i class="fas fa-store"></i> Shopping District</div>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="cart-icon" id="cartIcon">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cartCount">0</span>
+    </div>
+</nav>
+
+<main class="cart-main">
+    <!-- Login Required Message (hidden by default) -->
+    <div id="loginRequiredMsg" class="empty-cart" style="display: none; background: white; border-radius: 8px; padding: 40px;">
+        <i class="fas fa-lock" style="font-size: 60px; color: #ff6b35;"></i>
+        <p style="margin-top: 20px;">Please login to view your cart</p>
+        <button class="shop-now-btn" onclick="location.href='login.html'">Login Now</button>
+        <button class="shop-now-btn" style="background: #2874f0; margin-left: 10px;" onclick="location.href='signup.html'">Sign Up</button>
+    </div>
+
+    <!-- Cart Content (hidden by default) -->
+    <div id="cartContent" style="display: none;">
+        <div class="cart-container">
+            <!-- Left: Cart Items -->
+            <div class="cart-items-section">
+                <div class="cart-header">
+                    <h2>My Cart (<span id="itemCount">0</span>)</h2>
+                </div>
+                <div id="cartItemsList" class="cart-items-list">
+                    <div class="empty-cart">
+                        <i class="fas fa-spinner fa-pulse"></i>
+                        <p>Loading cart...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Price Details -->
+            <div class="price-details-section">
+                <div class="price-card">
+                    <h3>PRICE DETAILS</h3>
+                    <div class="price-row">
+                        <span>Price (<span id="totalItemsLabel">0</span> items)</span>
+                        <span id="totalMrp">₹0</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Discount</span>
+                        <span class="green-text" id="discountAmount">−₹0</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Delivery Charges</span>
+                        <span id="deliveryCharges">₹0</span>
+                    </div>
+                    <div class="price-row total-row">
+                        <span>Total Amount</span>
+                        <span id="totalAmount">₹0</span>
+                    </div>
+                    <div class="savings-message" id="savingsMessage"></div>
+                    <button class="checkout-btn" id="checkoutBtn">PLACE ORDER</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommended Section -->
+        <div class="recommended-section" style="background: white; border-radius: 8px; margin-top: 24px; padding: 24px;">
+            <div class="recommended-header">
+                <h3>Recommended for You</h3>
+                <span class="recommended-sub">Based on your cart</span>
+            </div>
+            <div class="recommended-grid" id="recommendedGrid">
+                <div style="text-align: center; padding: 40px;">Loading recommendations...</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>© 2025 Shopping District — Premium E-Commerce</p>
+    <p style="margin-top: 10px; font-size: 13px;">Safe & Secure Shopping | Easy Returns | 24x7 Support</p>
+</footer>
+
+<script src="cart.js"></script>
+</body>
+</html>

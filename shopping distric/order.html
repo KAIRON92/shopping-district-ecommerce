@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>My Orders | SHOPPING DISTRICT</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- External CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Header with two-color linear gradient -->
+<header class="main-header">
+  <div class="logo">
+    <a href="#"><i class="fas fa-store"></i> SHOPPING DISTRICT</a>
+  </div>
+  <nav class="nav-links">
+    <a href="#"><i class="fas fa-home"></i> Home</a>
+    <a href="#"><i class="fas fa-shopping-cart"></i> Cart</a>
+    <a href="#" class="active"><i class="fas fa-box"></i> My Orders</a>
+    <a href="#"><i class="fas fa-user"></i> Account</a>
+  </nav>
+  <div class="menu-icon" id="mobileMenu">
+    <i class="fas fa-bars"></i>
+  </div>
+</header>
+
+<main class="orders-container">
+  <div class="page-header">
+    <h1><i class="fas fa-truck"></i> My Orders</h1>
+    <p>View all your past and current orders</p>
+  </div>
+
+  <!-- FLOATING CONTAINER (independent scroll) -->
+  <div class="floating-orders-container">
+    <div id="ordersList" class="orders-grid">
+      <!-- loading indicator -->
+      <div class="loading-spinner"><i class="fas fa-spinner fa-pulse"></i> Loading orders...</div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>SHOPPING DISTRICT — Your trusted is our Responsibility</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

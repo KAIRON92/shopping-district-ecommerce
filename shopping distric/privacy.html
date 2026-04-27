@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy & Security | Shopping District</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f3f4f8;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .main-header {
+            background: linear-gradient(135deg, #ff6b35, #ffb347);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo a {
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: rgb(0,0,0);
+            letter-spacing: -0.5px;
+        }
+        .logo i { margin-right: 6px; color: rgb(0,0,0); }
+        .nav-links { display: flex; gap: 28px; align-items: center; }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: rgb(0,0,0);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links a:hover, .nav-links a.active { color: #fff4e6; }
+        .menu-icon { display: none; font-size: 26px; cursor: pointer; color: white; }
+        
+        .privacy-container { max-width: 1300px; margin: 30px auto 60px; padding: 0 24px; }
+        .page-header { margin-bottom: 28px; }
+        .page-header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 12px; }
+        .page-header h1 i { color: #ff6b35; }
+        .floating-privacy-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .scroll-container { max-height: 620px; overflow-y: auto; padding: 24px 28px; }
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #ff6b35; border-radius: 10px; }
+        
+        .content-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 28px; margin-bottom: 32px; }
+        .info-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid #e9eef3;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .info-card:hover { transform: translateY(-2px); box-shadow: 0 12px 20px rgba(0,0,0,0.06); }
+        .card-header { background: #fafcff; padding: 18px 24px; border-bottom: 1px solid #eef2f6; display: flex; align-items: center; gap: 12px; }
+        .card-header i { font-size: 1.8rem; color: #ff6b35; }
+        .card-header h2 { font-size: 1.4rem; font-weight: 700; color: #1e293b; }
+        .card-body { padding: 24px; }
+        .card-body p, .card-body ul { margin-bottom: 18px; color: #334155; }
+        .card-body h3 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 12px 0; display: flex; align-items: center; gap: 10px; color: #0f172a; }
+        .card-body ul { padding-left: 24px; }
+        .card-body li { margin-bottom: 8px; }
+        .security-badge {
+            display: inline-block;
+            background: #f0f9ff;
+            border: 1px solid #cfdfed;
+            border-radius: 60px;
+            padding: 8px 20px;
+            margin: 8px 12px 8px 0;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .security-badge:hover { background: #e6f2ff; }
+        .contact-security { background: #f8fafc; padding: 16px; border-radius: 20px; margin-top: 20px; }
+        .btn-copy-policy, .btn-copy-email {
+            background: #ff6b35;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .btn-copy-policy:hover, .btn-copy-email:hover { background: #e55a2b; }
+        .extra-info { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 28px; }
+        .rights-card, .compliance-card {
+            flex: 1;
+            background: white;
+            padding: 24px 28px;
+            border-radius: 24px;
+            border: 1px solid #e9eef3;
+        }
+        .rights-card i, .compliance-card i { font-size: 2rem; color: #ff6b35; margin-bottom: 14px; }
+        .rights-card h3, .compliance-card h3 { font-size: 1.2rem; margin-bottom: 12px; color: #0f172a; }
+        .copy-privacy { margin-left: 8px; background: #3b82f6; }
+        .copy-privacy:hover { background: #2563eb; }
+        .trust-seal {
+            text-align: center;
+            background: #eef4ff;
+            padding: 20px;
+            border-radius: 60px;
+            margin: 20px auto 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: fit-content;
+            max-width: 100%;
+            cursor: pointer;
+        }
+        .trust-seal:hover { background: #e0eaff; }
+        .trust-seal i { font-size: 1.6rem; color: #ff6b35; }
+        .footer { text-align: center; padding: 24px; background: #ffffff; border-top: 1px solid #e2e8f0; color: #5f6c84; font-size: 0.85rem; }
+        
+        @media (max-width: 850px) {
+            .main-header { padding: 12px 20px; }
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: linear-gradient(135deg, #ff6b35, #ffb347);
+                position: absolute;
+                top: 70px;
+                left: 0;
+                padding: 20px;
+                gap: 18px;
+            }
+            .nav-links a { color: white; }
+            .nav-links.show { display: flex; }
+            .menu-icon { display: block; }
+            .scroll-container { max-height: 520px; padding: 20px; }
+            .content-grid { grid-template-columns: 1fr; }
+            .extra-info { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="main-header">
+    <div class="logo"><a href="index.html"><i class="fas fa-store"></i> SHOPPING DISTRICT</a></div>
+    <nav class="nav-links">
+        <a href="index.html"><i class="fas fa-home"></i> Home</a>
+        <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+        <a href="order.html"><i class="fas fa-box"></i> Orders</a>
+        <a href="#" class="active"><i class="fas fa-shield-alt"></i> Privacy & Security</a>
+    </nav>
+    <div class="menu-icon" id="mobileMenu"><i class="fas fa-bars"></i></div>
+</header>
+
+<main class="privacy-container">
+    <div class="page-header">
+        <h1><i class="fas fa-lock"></i> Privacy & Security</h1>
+        <p>We are committed to protecting your data and ensuring a safe shopping experience.</p>
+    </div>
+
+    <div class="floating-privacy-container">
+        <div class="scroll-container privacy-scroll">
+            <div class="content-grid">
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-user-secret"></i>
+                        <h2>Privacy Policy</h2>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Last updated:</strong> April 27, 2026</p>
+                        <p>Your privacy is important to us. This Privacy Policy explains how SHOPPING DISTRICT collects, uses, and protects your personal information.</p>
+                        
+                        <h3><i class="fas fa-database"></i> Information We Collect</h3>
+                        <ul>
+                            <li><strong>Account Information:</strong> Name, email address, shipping address, phone number.</li>
+                            <li><strong>Order Details:</strong> Products purchased, payment method.</li>
+                            <li><strong>Browsing Data:</strong> IP address, browser type, pages visited.</li>
+                        </ul>
+                        
+                        <h3><i class="fas fa-chart-line"></i> How We Use Your Data</h3>
+                        <ul>
+                            <li>Process and fulfill your orders</li>
+                            <li>Improve our website and customer service</li>
+                            <li>Send promotional offers (you can opt out anytime)</li>
+                            <li>Prevent fraud and enhance security</li>
+                        </ul>
+                        
+                        <h3><i class="fas fa-share-alt"></i> Sharing Your Information</h3>
+                        <p>We never sell your personal data. We may share information with payment processors, shipping carriers, and legal authorities if required by law.</p>
+                        
+                        <h3><i class="fas fa-cookie-bite"></i> Cookies & Tracking</h3>
+                        <p>We use essential cookies for site functionality and analytics cookies to improve your experience.</p>
+                        
+                        <button class="btn-copy-policy" id="copyPolicyBtn"><i class="fas fa-copy"></i> Copy Privacy Summary</button>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="card-header">
+                        <i class="fas fa-shield-virus"></i>
+                        <h2>Security Measures</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>Your security is our top priority. We implement industry-standard technologies to keep your data safe.</p>
+                        
+                        <div class="security-badge"><i class="fas fa-lock"></i> SSL Encryption – 256-bit</div>
+                        <div class="security-badge"><i class="fas fa-credit-card"></i> PCI DSS Compliant</div>
+                        <div class="security-badge"><i class="fas fa-shield-alt"></i> 24/7 Fraud Monitoring</div>
+                        
+                        <h3><i class="fas fa-key"></i> Payment Security</h3>
+                        <p>All transactions are processed via secure payment gateways. We never store complete credit/debit card information on our servers.</p>
+                        
+                        <h3><i class="fas fa-user-shield"></i> Data Protection</h3>
+                        <p>Your personal data is stored on encrypted servers with restricted access. We regularly update security patches and conduct vulnerability scans.</p>
+                        
+                        <div class="contact-security">
+                            <p><i class="fas fa-flag"></i> <strong>Report a security issue:</strong> <span id="securityEmail">security@shoppingdistrict.com</span> 
+                                <button class="btn-copy-email" id="copySecurityEmail"><i class="fas fa-copy"></i> Copy</button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="extra-info">
+                <div class="rights-card">
+                    <i class="fas fa-gavel"></i>
+                    <h3>Your Privacy Rights</h3>
+                    <p>Depending on your location, you may have the right to access, correct, or delete your personal data. To exercise these rights, please contact our privacy team.</p>
+                    <p><strong>Privacy contact:</strong> <span id="privacyEmail">privacy@shoppingdistrict.com</span>
+                        <button class="btn-copy-email copy-privacy" id="copyPrivacyEmail"><i class="fas fa-copy"></i> Copy</button>
+                    </p>
+                </div>
+                <div class="compliance-card">
+                    <i class="fas fa-globe"></i>
+                    <h3>Compliance</h3>
+                    <p>We comply with GDPR, CCPA, and other applicable data protection regulations.</p>
+                    <p><i class="fas fa-certificate"></i> Trusted by over 100,000 customers worldwide.</p>
+                </div>
+            </div>
+
+            <div class="trust-seal" id="trustSeal">
+                <i class="fas fa-shield-alt"></i>
+                <span>100% Secure Shopping – Your information is safe with us.</span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>© SHOPPING DISTRICT — Your trusted online store | <a href="#">Privacy</a> | <a href="#">Terms</a></p>
+</footer>
+
+<script>
+    function initMobileMenu() {
+        const menuBtn = document.getElementById('mobileMenu');
+        const navLinks = document.querySelector('.nav-links');
+        if (menuBtn && navLinks) {
+            menuBtn.addEventListener('click', () => { navLinks.classList.toggle('show'); });
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', () => navLinks.classList.remove('show'));
+            });
+        }
+    }
+
+    async function copyToClipboard(text, successMessage) {
+        try {
+            await navigator.clipboard.writeText(text);
+            alert(successMessage);
+        } catch (err) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert(successMessage);
+        }
+    }
+
+    document.getElementById('copyPolicyBtn')?.addEventListener('click', () => {
+        const summary = `PRIVACY SUMMARY – SHOPPING DISTRICT\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n✓ Information collected: Account details, order info, browsing data.\n✓ How we use data: Order fulfillment, service improvement, fraud prevention.\n✓ Data sharing: Never sold. Shared only with payment processors, shipping carriers or legal authorities.\n✓ Your rights: Access, correct, or delete your data anytime.`;
+        copyToClipboard(summary, 'Privacy summary copied!');
+    });
+
+    document.getElementById('copySecurityEmail')?.addEventListener('click', () => {
+        copyToClipboard('security@shoppingdistrict.com', 'Security email copied!');
+    });
+
+    document.getElementById('copyPrivacyEmail')?.addEventListener('click', () => {
+        copyToClipboard('privacy@shoppingdistrict.com', 'Privacy email copied!');
+    });
+
+    document.querySelectorAll('.security-badge').forEach(badge => {
+        badge.addEventListener('click', () => {
+            alert(`🔒 ${badge.innerText.trim()} – This security measure is actively protecting our platform.`);
+        });
+    });
+
+    document.getElementById('trustSeal')?.addEventListener('click', () => {
+        alert('✅ All transactions are protected with 256-bit SSL encryption & PCI DSS compliance.');
+    });
+
+    initMobileMenu();
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist | Shopping District</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f6f2f1;
+            color: #212121;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 5%;
+            background: linear-gradient(135deg, #eb8f2d, #dd4d0a);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .logo i { color: white; margin-right: 8px; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; }
+        .nav-right { display: flex; gap: 20px; align-items: center; }
+        .cart-icon { position: relative; cursor: pointer; font-size: 1.5rem; }
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #ffd814;
+            color: #2874f0;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .wishlist-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .wishlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .wishlist-header h1 {
+            font-size: 1.8rem;
+            color: #dd4d0a;
+        }
+        .wishlist-header h1 i {
+            margin-right: 10px;
+        }
+        .empty-wishlist {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 16px;
+        }
+        .empty-wishlist i {
+            font-size: 80px;
+            color: #c2c2c2;
+            margin-bottom: 20px;
+        }
+        .empty-wishlist p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        .shop-now-btn {
+            background: #2874f0;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .wishlist-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .wishlist-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .wishlist-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .item-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f5f5f5;
+        }
+        .item-details {
+            flex: 1;
+        }
+        .item-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #212121;
+            text-decoration: none;
+        }
+        .item-name:hover {
+            color: #dd4d0a;
+        }
+        .item-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #388e3c;
+            margin: 8px 0;
+        }
+        .item-added {
+            font-size: 0.75rem;
+            color: #878787;
+            margin-bottom: 12px;
+        }
+        .item-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-add-cart {
+            background: #ff9f00;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-remove {
+            background: none;
+            border: 1px solid #c2c2c2;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #212121;
+        }
+        .btn-remove:hover {
+            background: #ff4444;
+            color: white;
+            border-color: #ff4444;
+        }
+        .login-prompt {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 16px;
+        }
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            background: #fff;
+            border-top: 1px solid #e0e0e0;
+            color: #878787;
+            margin-top: 40px;
+        }
+        @media (max-width: 600px) {
+            .wishlist-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            .item-image {
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo" onclick="location.href='index.html'"><i class="fas fa-store"></i> Shopping District</div>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="nav-right">
+        <div class="cart-icon" onclick="location.href='cart.html'">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count" id="cartCount">0</span>
+        </div>
+    </div>
+</nav>
+
+<div class="wishlist-container">
+    <div class="wishlist-header">
+        <h1><i class="fas fa-heart" style="color: #ff4444;"></i> My Wishlist</h1>
+    </div>
+
+    <div id="wishlistContent">
+        <div style="text-align: center; padding: 60px;">
+            <i class="fas fa-spinner fa-pulse" style="font-size: 40px; color: #dd4d0a;"></i>
+            <p>Loading wishlist...</p>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2025 Shopping District — Premium E-Commerce</p>
+</footer>
+
+<script src="wishlist.js"></script>
+</body>
+</html>

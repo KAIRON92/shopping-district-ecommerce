@@ -1,0 +1,12 @@
+node_modules/
+.env
+uploads/
+videos/
+*.mp4
+*.mkv
+*.avi
+*.mov
+.DS_Store
+*.log
+shopping district/videos/
+shopping district/videos/*.mp4

@@ -1,0 +1,464 @@
+@font-face {
+  font-family: jarot;
+  src: url(fonts/Jraot-Hollow.ttf) format('truetype');
+}
+
+/* ---------- RESET & GLOBAL ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: #f5f5f5;
+  color: #212121;
+  line-height: 1.5;
+  overflow-y: auto;
+}
+
+/* ---------- HEADER (two‑color linear gradient) ---------- */
+.main-header {
+  background: linear-gradient(135deg, #ff6b35, #ffb347);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 16px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo a {
+  font-size: 1.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: rgb(0, 0, 0);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  letter-spacing: -0.5px;
+  font-family: jarot;
+}
+
+.logo i {
+  margin-right: 6px;
+  color: rgb(0, 0, 0);
+}
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-weight: 500;
+  color: rgb(0, 0, 0);
+  transition: 0.2s;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.9;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  opacity: 1;
+  color: #fff4e6;
+  transform: translateY(-1px);
+}
+
+.menu-icon {
+  display: none;
+  font-size: 26px;
+  cursor: pointer;
+  color: white;
+}
+
+/* ---------- MAIN CONTAINER ---------- */
+.notifications-container {
+  max-width: 900px;
+  margin: 30px auto 60px;
+  padding: 0 24px;
+}
+
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #212121;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-header h1 i {
+  color: #ff6b35;
+}
+
+.page-header p {
+  color: #878787;
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+/* Notification Filters - Flipkart Style */
+.notification-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  background: white;
+  padding: 8px 16px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.filter-btn {
+  background: none;
+  border: none;
+  padding: 8px 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #878787;
+  cursor: pointer;
+  border-radius: 30px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.filter-btn:hover {
+  color: #ff6b35;
+  background: #fff3ed;
+}
+
+.filter-btn.active {
+  background: #ff6b35;
+  color: white;
+}
+
+/* ----- FLOATING CONTAINER WITH INSIDE SCROLLING ----- */
+.floating-notifications-container {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.floating-notifications-container:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Scroll Container - Independent Scrolling Inside */
+.scroll-container {
+  max-height: 520px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar Styling */
+.scroll-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+
+.scroll-container::-webkit-scrollbar-thumb {
+  background: #ff6b35;
+  border-radius: 10px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb:hover {
+  background: #e55a2b;
+}
+
+/* Firefox Scrollbar */
+.scroll-container {
+  scrollbar-width: thin;
+  scrollbar-color: #ff6b35 #f1f1f1;
+}
+
+/* Notifications List */
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Notification Item - Flipkart Style */
+.notification-item {
+  display: flex;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background 0.2s;
+  position: relative;
+}
+
+.notification-item:hover {
+  background: #fafafa;
+}
+
+.notification-item.unread {
+  background: #fff8f5;
+}
+
+.notification-item.unread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #ff6b35;
+}
+
+/* Notification Icon */
+.notification-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.2rem;
+}
+
+.notification-icon.order {
+  background: #fff3e6;
+  color: #ff6b35;
+}
+
+.notification-icon.offer {
+  background: #e8f5e9;
+  color: #4caf50;
+}
+
+.notification-icon.security {
+  background: #ffebee;
+  color: #f44336;
+}
+
+/* Notification Content */
+.notification-content {
+  flex: 1;
+}
+
+.notification-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #212121;
+  margin-bottom: 6px;
+}
+
+.notification-message {
+  font-size: 0.85rem;
+  color: #535665;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.notification-time {
+  font-size: 0.7rem;
+  color: #9e9e9e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notification-time i {
+  font-size: 0.6rem;
+  color: #ff6b35;
+}
+
+/* Order ID Highlight */
+.order-id {
+  font-weight: 600;
+  color: #ff6b35;
+  font-family: monospace;
+}
+
+/* Mark as Read Button */
+.mark-all-read-container {
+  padding: 16px 24px;
+  text-align: center;
+  border-top: 1px solid #f0f0f0;
+  background: white;
+}
+
+.btn-mark-all-read {
+  background: none;
+  border: none;
+  color: #ff6b35;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 30px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-mark-all-read:hover {
+  background: #fff3ed;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-state i {
+  font-size: 64px;
+  color: #c2c2c2;
+  margin-bottom: 16px;
+}
+
+.empty-state h3 {
+  font-size: 1.2rem;
+  color: #212121;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  color: #878787;
+  font-size: 0.9rem;
+}
+
+/* Toast Message */
+.toast-message {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #212121;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  z-index: 1100;
+  animation: toastFade 2.5s ease forwards;
+}
+
+@keyframes toastFade {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  85% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px;
+  background: #ffffff;
+  border-top: 1px solid #e0e0e0;
+  color: #878787;
+  font-size: 0.8rem;
+}
+
+.footer a {
+  color: #ff6b35;
+  text-decoration: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-header {
+    padding: 12px 20px;
+  }
+  
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    background: linear-gradient(135deg, #ff6b35, #ffb347);
+    position: absolute;
+    top: 65px;
+    left: 0;
+    padding: 20px;
+    gap: 15px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    border-radius: 0 0 12px 12px;
+  }
+  
+  .nav-links a {
+    color: white;
+  }
+  
+  .nav-links.show {
+    display: flex;
+  }
+  
+  .menu-icon {
+    display: block;
+  }
+  
+  .scroll-container {
+    max-height: 480px;
+  }
+  
+  .notification-item {
+    padding: 16px;
+  }
+  
+  .notification-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+  
+  .notification-title {
+    font-size: 0.9rem;
+  }
+  
+  .notification-message {
+    font-size: 0.8rem;
+  }
+  
+  .page-header h1 {
+    font-size: 1.4rem;
+  }
+  
+  .notification-filters {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  
+  .filter-btn {
+    padding: 6px 14px;
+    font-size: 0.75rem;
+  }
+}
