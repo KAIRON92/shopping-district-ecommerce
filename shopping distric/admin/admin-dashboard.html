@@ -7,7 +7,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background: #0a0a1a; color: #fff; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+        }
         .admin-container { display: flex; min-height: 100vh; }
         .sidebar {
             width: 260px;
@@ -15,7 +19,7 @@
             border-right: 1px solid #ff6b35;
             padding: 30px 20px;
         }
-        .sidebar h2 { color: #ff6b35; margin-bottom: 30px; font-size: 24px; }
+        .sidebar h2 { color: #ff6b35; margin-bottom: 30px; }
         .sidebar a {
             display: flex;
             align-items: center;
@@ -25,7 +29,6 @@
             text-decoration: none;
             border-radius: 12px;
             margin-bottom: 8px;
-            transition: 0.3s;
         }
         .sidebar a:hover, .sidebar a.active { background: rgba(255,107,53,0.2); color: #ff6b35; }
         .main-content { flex: 1; padding: 30px; }
@@ -36,6 +39,7 @@
             padding: 8px 20px;
             border-radius: 40px;
             cursor: pointer;
+            color: white;
         }
         .stats {
             display: grid;
@@ -47,15 +51,14 @@
             background: rgba(20,20,35,0.8);
             border-radius: 20px;
             padding: 25px;
-            border: 1px solid rgba(255,107,53,0.3);
+            text-align: center;
         }
         .stat-card i { font-size: 40px; color: #ff6b35; margin-bottom: 15px; }
-        .stat-card h3 { font-size: 32px; margin-bottom: 5px; }
+        .stat-card h3 { font-size: 32px; }
         .recent-section {
             background: rgba(20,20,35,0.8);
             border-radius: 20px;
             padding: 20px;
-            border: 1px solid rgba(255,107,53,0.3);
         }
         .recent-section h3 { margin-bottom: 15px; color: #ff6b35; }
         table { width: 100%; border-collapse: collapse; }
@@ -66,93 +69,66 @@
 <body>
     <div class="admin-container">
         <div class="sidebar">
-            <h2><i class="fas fa-store"></i> Admin Panel</h2>
-            <a href="dashboard.html" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
-            <a href="products.html"><i class="fas fa-box"></i> Products</a>
-            <a href="categories.html"><i class="fas fa-tags"></i> Categories</a>
-            <a href="#"><i class="fas fa-users"></i> Users</a>
-            <a href="#"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <h2><i class="fas fa-store"></i> Admin</h2>
+            <a href="admin-dashboard.html" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="admin-products.html"><i class="fas fa-box"></i> Products</a>
+            <a href="admin-categories.html"><i class="fas fa-tags"></i> Categories</a>
+            <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="admin-users.html"><i class="fas fa-users"></i> Users</a>
         </div>
         <div class="main-content">
             <div class="header">
                 <h1>Dashboard</h1>
                 <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
             </div>
-            
             <div class="stats" id="stats">
                 <div class="stat-card"><i class="fas fa-box"></i><h3 id="totalProducts">-</h3><p>Products</p></div>
                 <div class="stat-card"><i class="fas fa-users"></i><h3 id="totalUsers">-</h3><p>Users</p></div>
                 <div class="stat-card"><i class="fas fa-tags"></i><h3 id="totalCategories">-</h3><p>Categories</p></div>
+                <div class="stat-card"><i class="fas fa-shopping-cart"></i><h3 id="totalOrders">-</h3><p>Orders</p></div>
             </div>
-            
             <div class="recent-section">
-                <h3>Recent Products</h3>
-                <div id="recentProducts"></div>
+                <h3>Recent Orders</h3>
+                <div id="recentOrders"></div>
             </div>
         </div>
     </div>
-
     <script>
         const API_URL = 'http://localhost:5000/api';
         const token = localStorage.getItem('adminToken');
         
-        if (!token) {
-            window.location.href = 'index.html';
-        }
-        
-        async function verifyAndLoad() {
-            try {
-                // Verify admin access first
-                const verifyResponse = await fetch(`${API_URL}/admin/dashboard`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                
-                if (!verifyResponse.ok) {
-                    localStorage.removeItem('adminToken');
-                    window.location.href = 'index.html';
-                    return;
-                }
-                
-                await loadDashboard();
-            } catch (error) {
-                localStorage.removeItem('adminToken');
-                window.location.href = 'index.html';
-            }
-        }
+        if (!token) window.location.href = 'admin-login.html';
         
         async function loadDashboard() {
             try {
                 const response = await fetch(`${API_URL}/admin/dashboard`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
+                if (!response.ok) throw new Error('Unauthorized');
                 const data = await response.json();
                 
-                document.getElementById('totalProducts').textContent = data.totalProducts;
-                document.getElementById('totalUsers').textContent = data.totalUsers;
-                document.getElementById('totalCategories').textContent = data.totalCategories;
+                document.getElementById('totalProducts').innerText = data.totalProducts;
+                document.getElementById('totalUsers').innerText = data.totalUsers;
+                document.getElementById('totalCategories').innerText = data.totalCategories;
+                document.getElementById('totalOrders').innerText = data.totalOrders;
                 
-                let html = '<table><tr><th>Name</th><th>Price</th><th>Category</th></tr>';
-                if (data.recentProducts && data.recentProducts.length > 0) {
-                    data.recentProducts.forEach(p => {
-                        html += `<tr><td>${p.name}</td><td>₹${p.price}</td><td>${p.category}</td></tr>`;
-                    });
-                } else {
-                    html += `<tr><td colspan="3">No products found. Add some!</td></tr>`;
-                }
-                html += '</table>';
-                document.getElementById('recentProducts').innerHTML = html;
+                let ordersHtml = '<table><thead><tr><th>Order ID</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>';
+                data.recentOrders.forEach(order => {
+                    ordersHtml += `<tr><td>${order.orderId}</td><td>₹${order.finalAmount}</td><td>${order.status}</td><td>${new Date(order.createdAt).toLocaleDateString()}</td></tr>`;
+                });
+                ordersHtml += '</tbody></table>';
+                document.getElementById('recentOrders').innerHTML = ordersHtml;
             } catch (error) {
-                console.error('Error:', error);
-                document.getElementById('recentProducts').innerHTML = '<p>Error loading products</p>';
+                window.location.href = 'admin-login.html';
             }
         }
         
         document.getElementById('logoutBtn').addEventListener('click', () => {
             localStorage.removeItem('adminToken');
-            window.location.href = 'index.html';
+            window.location.href = 'admin-login.html';
         });
         
-        verifyAndLoad();
+        loadDashboard();
     </script>
 </body>
 </html>

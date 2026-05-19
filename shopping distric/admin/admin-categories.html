@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Categories | Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a1a; color: #fff; }
+        .admin-container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: rgba(20,20,35,0.95);
+            border-right: 1px solid #ff6b35;
+            padding: 30px 20px;
+        }
+        .sidebar h2 { color: #ff6b35; margin-bottom: 30px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .main-content { flex: 1; padding: 30px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .logout-btn { background: rgba(255,107,53,0.2); border: 1px solid #ff6b35; padding: 8px 20px; border-radius: 40px; cursor: pointer; }
+        .add-btn { background: linear-gradient(135deg, #ff6b35, #ffb347); border: none; padding: 10px 20px; border-radius: 40px; cursor: pointer; }
+        
+        table { width: 100%; border-collapse: collapse; background: rgba(20,20,35,0.8); border-radius: 20px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .edit-btn, .delete-btn { padding: 5px 10px; border-radius: 8px; cursor: pointer; margin: 0 5px; }
+        .edit-btn { background: rgba(20,184,166,0.3); color: #14b8a6; border: none; }
+        .delete-btn { background: rgba(255,0,0,0.3); color: #ff4444; border: none; }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            width: 400px;
+            border: 1px solid #ff6b35;
+        }
+        .modal-content h2 { margin-bottom: 20px; color: #ff6b35; }
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,107,53,0.3);
+            border-radius: 10px;
+            color: white;
+        }
+        .save-btn { background: linear-gradient(135deg, #ff6b35, #ffb347); border: none; padding: 10px 20px; border-radius: 40px; color: white; cursor: pointer; }
+        .cancel-btn { background: rgba(255,255,255,0.1); border: 1px solid #aaa; padding: 10px 20px; border-radius: 40px; color: white; cursor: pointer; margin-left: 10px; }
+        .message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #14b8a6;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="sidebar">
+            <h2><i class="fas fa-store"></i> Admin</h2>
+            <a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="admin-products.html"><i class="fas fa-box"></i> Products</a>
+            <a href="admin-categories.html" class="active"><i class="fas fa-tags"></i> Categories</a>
+            <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="admin-users.html"><i class="fas fa-users"></i> Users</a>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <h1>Manage Categories</h1>
+                <div>
+                    <button class="add-btn" id="addCategoryBtn"><i class="fas fa-plus"></i> Add Category</button>
+                    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr><th>Icon</th><th>Category Name</th><th>Products Count</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="categoriesList">
+                        <tr><td colspan="5" style="text-align:center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add Category</h2>
+            <input type="hidden" id="categoryId">
+            <input type="text" id="categoryName" placeholder="Category Name (e.g., Electronics, Fashion)" required>
+            <input type="text" id="categoryIcon" placeholder="Icon Class (e.g., fas fa-laptop)" value="fas fa-tag">
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="save-btn" id="saveCategoryBtn">Save</button>
+                <button class="cancel-btn" id="cancelModalBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="message" id="message">Category saved!</div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('adminToken');
+        
+        if (!token) window.location.href = 'admin-login.html';
+        
+        let categories = [];
+        
+        function showMessage(msg, isError = false) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = msg;
+            msgDiv.style.background = isError ? '#ff4444' : '#14b8a6';
+            msgDiv.style.display = 'block';
+            setTimeout(() => msgDiv.style.display = 'none', 3000);
+        }
+        
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_URL}/admin/categories`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                categories = await response.json();
+                renderCategories();
+            } catch (error) {
+                document.getElementById('categoriesList').innerHTML = '<tr><td colspan="5">Error loading categories</td></tr>';
+            }
+        }
+        
+        async function loadProductsCount(categoryName) {
+            try {
+                const response = await fetch(`${API_URL}/products/category/${categoryName}`);
+                const products = await response.json();
+                return products.length;
+            } catch (error) {
+                return 0;
+            }
+        }
+        
+        async function renderCategories() {
+            const tbody = document.getElementById('categoriesList');
+            if (!categories.length) {
+                tbody.innerHTML = '<tr><td colspan="5">No categories found. Click "Add Category" to create one.</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            for (let cat of categories) {
+                const productCount = await loadProductsCount(cat.name);
+                html += `
+                    <tr>
+                        <td><i class="${cat.icon || 'fas fa-tag'}"></i></td>
+                        <td>${cat.name}</td>
+                        <td>${productCount}</td>
+                        <td><span style="color: #4caf50;">Active</span></td>
+                        <td>
+                            <button class="edit-btn" onclick="editCategory('${cat._id}')">Edit</button>
+                            <button class="delete-btn" onclick="deleteCategory('${cat._id}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = html;
+        }
+        
+        function editCategory(id) {
+            const category = categories.find(c => c._id === id);
+            if (category) {
+                document.getElementById('categoryId').value = category._id;
+                document.getElementById('categoryName').value = category.name;
+                document.getElementById('categoryIcon').value = category.icon || 'fas fa-tag';
+                document.getElementById('modalTitle').innerText = 'Edit Category';
+                document.getElementById('categoryModal').style.display = 'flex';
+            }
+        }
+        
+        async function deleteCategory(id) {
+            if (!confirm('Delete this category? All products in this category will need reassignment.')) return;
+            try {
+                const response = await fetch(`${API_URL}/admin/categories/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    showMessage('Category deleted!');
+                    loadCategories();
+                } else {
+                    showMessage('Failed to delete', true);
+                }
+            } catch (error) {
+                showMessage('Error deleting category', true);
+            }
+        }
+        
+        document.getElementById('addCategoryBtn').addEventListener('click', () => {
+            document.getElementById('categoryId').value = '';
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryIcon').value = 'fas fa-tag';
+            document.getElementById('modalTitle').innerText = 'Add Category';
+            document.getElementById('categoryModal').style.display = 'flex';
+        });
+        
+        document.getElementById('saveCategoryBtn').addEventListener('click', async () => {
+            const id = document.getElementById('categoryId').value;
+            const categoryData = {
+                name: document.getElementById('categoryName').value.trim().toLowerCase(),
+                icon: document.getElementById('categoryIcon').value.trim()
+            };
+            
+            if (!categoryData.name) {
+                showMessage('Please enter category name', true);
+                return;
+            }
+            
+            try {
+                let url = `${API_URL}/admin/categories`;
+                let method = 'POST';
+                if (id) {
+                    url = `${API_URL}/admin/categories/${id}`;
+                    method = 'PUT';
+                }
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(categoryData)
+                });
+                
+                if (response.ok) {
+                    showMessage(id ? 'Category updated!' : 'Category added!');
+                    document.getElementById('categoryModal').style.display = 'none';
+                    loadCategories();
+                } else {
+                    const error = await response.json();
+                    showMessage(error.message || 'Failed to save', true);
+                }
+            } catch (error) {
+                showMessage('Error saving category', true);
+            }
+        });
+        
+        document.getElementById('cancelModalBtn').addEventListener('click', () => {
+            document.getElementById('categoryModal').style.display = 'none';
+        });
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'admin-login.html';
+        });
+        
+        loadCategories();
+    </script>
+</body>
+</html>

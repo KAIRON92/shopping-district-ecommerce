@@ -8,6 +8,7 @@ let currentSearchTerm = "";
 
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', async () => {
+    console.log('🚀 App initializing...');
     await loadProducts();
     loadCategories();
     initDropdowns();
@@ -16,6 +17,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     initResponsiveNavbar();
     checkAuth();
     updateCartCount();
+    
+    // Add wishlist animation style
+    addWishlistAnimationStyle();
     
     // Search functionality
     const searchInput = document.getElementById('searchInputHero');
@@ -61,30 +65,52 @@ document.addEventListener('DOMContentLoaded', async () => {
     const locationIcon = document.getElementById('locationIcon');
     if (locationIcon) {
         locationIcon.addEventListener('click', () => {
-            window.location.href = 'location.html';
+            window.location.href = 'address.html';
         });
     }
     
-    // Floating elements
     initFloatingElements();
 });
+
+// Add wishlist animation style
+function addWishlistAnimationStyle() {
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .add-to-cart-btn:active, .add-to-wishlist-btn:active {
+            transform: scale(0.95);
+        }
+    `;
+    document.head.appendChild(style);
+}
 
 // ==================== LOAD PRODUCTS ====================
 async function loadProducts() {
     const grid = document.getElementById('productsGrid');
     if (!grid) return;
     
-    grid.innerHTML = '<div class="empty-msg" style="text-align:center; padding:50px;">Loading products...</div>';
+    grid.innerHTML = '<div class="empty-msg" style="text-align:center; padding:50px;"><i class="fas fa-spinner fa-pulse"></i> Loading products...</div>';
     
     try {
         const response = await fetch(`${API_URL}/products`);
-        if (!response.ok) throw new Error('Failed to load products');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
         
         allProducts = await response.json();
         console.log('✅ Products loaded:', allProducts.length);
         
         if (allProducts.length === 0) {
-            grid.innerHTML = '<div class="empty-msg" style="text-align:center; padding:50px;">No products available. Admin can add products.</div>';
+            grid.innerHTML = `<div class="empty-msg" style="text-align:center; padding:50px;">
+                <i class="fas fa-box-open" style="font-size: 48px; color: #ff6b35; margin-bottom: 15px;"></i>
+                <p>No products available. Admin can add products.</p>
+                <p style="font-size: 12px; margin-top: 10px;">Make sure backend is running on port 5000</p>
+            </div>`;
             return;
         }
         
@@ -92,7 +118,12 @@ async function loadProducts() {
         
     } catch (error) {
         console.error('Error loading products:', error);
-        grid.innerHTML = '<div class="empty-msg" style="text-align:center; padding:50px;">Error loading products. Please check if backend server is running on port 5000.</div>';
+        grid.innerHTML = `<div class="empty-msg" style="text-align:center; padding:50px;">
+            <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #ff4444; margin-bottom: 15px;"></i>
+            <p>Error loading products: ${error.message}</p>
+            <p style="font-size: 12px; margin-top: 10px;">Please check if backend server is running on port 5000</p>
+            <button onclick="loadProducts()" style="margin-top: 15px; padding: 8px 20px; background: #ff6b35; border: none; border-radius: 20px; color: white; cursor: pointer;">Retry</button>
+        </div>`;
     }
 }
 
@@ -108,20 +139,20 @@ function renderProducts(productsToRender) {
     
     grid.innerHTML = productsToRender.map(product => `
         <div class="product-card" data-id="${product._id}" data-category="${product.category || 'general'}">
-            <a href="product-detail.html?id=${product._id}" class="product-card-link">
+            <a href="product-detail-universal.html?id=${product._id}" class="product-card-link">
                 <img src="${product.image}" class="product-img" loading="lazy" 
                      onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
                 <div class="product-info">
-                    <h3 class="product-title">${product.name}</h3>
+                    <h3 class="product-title">${escapeHtml(product.name)}</h3>
                     ${product.showPrice !== false ? `<div class="product-price">₹${(product.price || 0).toLocaleString('en-IN')}</div>` : ''}
                 </div>
             </a>
             <div class="product-buttons" style="display: flex; gap: 10px; padding: 0 16px 16px 16px;">
-                <button class="add-to-cart-btn" data-id="${product._id}" style="flex:1; background:#ff9f00; border:none; padding:8px; border-radius:8px; color:white; cursor:pointer;">
+                <button class="add-to-cart-btn" data-id="${product._id}" style="flex:1; background:#ff9f00; border:none; padding:8px; border-radius:8px; color:white; cursor:pointer; transition:0.2s;">
                     <i class="fas fa-shopping-cart"></i> Add to Cart
                 </button>
-                <button class="add-to-wishlist-btn" data-id="${product._id}" data-name="${product.name}" data-image="${product.image}" data-price="${product.price}" style="flex:0.3; background:#ff6b35; border:none; padding:8px; border-radius:8px; color:white; cursor:pointer;">
-                    <i class="fas fa-heart"></i>
+                <button class="add-to-wishlist-btn" data-id="${product._id}" data-name="${escapeHtml(product.name)}" data-image="${product.image}" data-price="${product.price}" style="width:40px; background:#ff6b35; border:none; padding:8px; border-radius:8px; color:white; cursor:pointer; transition:0.2s;">
+                    <i class="far fa-heart"></i>
                 </button>
             </div>
         </div>
@@ -146,11 +177,21 @@ function renderProducts(productsToRender) {
             const productName = btn.dataset.name;
             const productImage = btn.dataset.image;
             const productPrice = btn.dataset.price;
-            await addToWishlist(productId, productName, productImage, productPrice);
+            await addToWishlist(productId, productName, productImage, productPrice, e);
         });
     });
     
     setTimeout(() => { filterProducts(); }, 100);
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
 }
 
 // ==================== FILTER PRODUCTS ====================
@@ -174,6 +215,7 @@ function filterProducts() {
 // ==================== ADD TO CART ====================
 async function addToCart(productId) {
     const token = localStorage.getItem('token');
+    const btn = event?.currentTarget;
     
     if (!token) {
         showNotification('Please login to add items to cart', 'error');
@@ -181,8 +223,14 @@ async function addToCart(productId) {
         return;
     }
     
+    // Button loading animation
+    if (btn) {
+        btn.style.transform = 'scale(0.95)';
+        btn.style.opacity = '0.7';
+        btn.disabled = true;
+    }
+    
     try {
-        // Fetch product details
         const productRes = await fetch(`${API_URL}/products/${productId}`);
         if (!productRes.ok) throw new Error('Product not found');
         const product = await productRes.json();
@@ -204,26 +252,54 @@ async function addToCart(productId) {
         
         const data = await response.json();
         
+        if (btn) {
+            btn.style.transform = '';
+            btn.style.opacity = '';
+            btn.disabled = false;
+        }
+        
         if (response.ok) {
+            // Success animation
+            if (btn) {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+                btn.style.background = '#4caf50';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '#ff9f00';
+                }, 1500);
+            }
             showNotification(`✨ ${product.name} added to cart!`, 'success');
             updateCartCount();
         } else {
             showNotification(data.message || 'Failed to add to cart', 'error');
         }
     } catch (error) {
+        if (btn) {
+            btn.style.transform = '';
+            btn.style.opacity = '';
+            btn.disabled = false;
+        }
         console.error('Add to cart error:', error);
-        showNotification('Error adding to cart. Make sure backend is running.', 'error');
+        showNotification('Error adding to cart', 'error');
     }
 }
 
 // ==================== ADD TO WISHLIST ====================
-async function addToWishlist(productId, productName, productImage, productPrice) {
+async function addToWishlist(productId, productName, productImage, productPrice, event) {
     const token = localStorage.getItem('token');
+    const btn = event?.currentTarget;
     
     if (!token) {
         showNotification('Please login to add items to wishlist', 'error');
         setTimeout(() => window.location.href = 'login.html', 1500);
         return;
+    }
+    
+    // Button loading animation
+    if (btn) {
+        btn.style.transform = 'scale(0.95)';
+        btn.style.opacity = '0.7';
     }
     
     try {
@@ -243,14 +319,33 @@ async function addToWishlist(productId, productName, productImage, productPrice)
         
         const data = await response.json();
         
+        if (btn) {
+            btn.style.transform = '';
+            btn.style.opacity = '';
+        }
+        
         if (response.ok) {
+            // Change to solid red heart
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-heart" style="color: #ff4444;"></i>';
+                btn.style.animation = 'heartBeat 0.3s ease';
+                btn.style.background = '#ff4444';
+            }
             showNotification(`❤️ ${productName} added to wishlist!`, 'success');
         } else if (response.status === 400) {
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-heart" style="color: #ff4444;"></i>';
+                btn.style.background = '#ff4444';
+            }
             showNotification('Product already in wishlist', 'error');
         } else {
             showNotification(data.message || 'Failed to add to wishlist', 'error');
         }
     } catch (error) {
+        if (btn) {
+            btn.style.transform = '';
+            btn.style.opacity = '';
+        }
         console.error('Add to wishlist error:', error);
         showNotification('Error adding to wishlist', 'error');
     }
@@ -497,7 +592,7 @@ async function loadCartDrawer() {
     const drawerFooter = document.getElementById('cartDrawerFooter');
     
     if (!token) {
-        if (drawerBody) drawerBody.innerHTML = `<div class="login-prompt-drawer">Login to see cart</div>`;
+        if (drawerBody) drawerBody.innerHTML = `<div class="login-prompt-drawer"><a href="login.html">Login</a> to see cart</div>`;
         if (drawerFooter) drawerFooter.style.display = 'none';
         return;
     }
@@ -519,7 +614,7 @@ async function loadCartDrawer() {
                     <div class="drawer-item">
                         <img src="${item.productImage}" class="drawer-item-img">
                         <div class="drawer-item-info">
-                            <div class="drawer-item-title">${item.productName}</div>
+                            <div class="drawer-item-title">${escapeHtml(item.productName)}</div>
                             <div class="drawer-item-price">₹${item.price} x ${item.quantity}</div>
                         </div>
                     </div>

@@ -1,5 +1,11 @@
 const mongoose = require('mongoose');
 
+const trackingHistorySchema = new mongoose.Schema({
+    status: String,
+    description: String,
+    timestamp: { type: Date, default: Date.now }
+});
+
 const orderItemSchema = new mongoose.Schema({
     productId: { type: String, required: true },
     productName: { type: String, required: true },
@@ -10,11 +16,7 @@ const orderItemSchema = new mongoose.Schema({
 
 const orderSchema = new mongoose.Schema({
     orderId: { type: String, unique: true },
-    userId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
-        required: true
-    },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     items: [orderItemSchema],
     totalAmount: { type: Number, required: true },
     deliveryCharges: { type: Number, default: 0 },
@@ -33,21 +35,20 @@ const orderSchema = new mongoose.Schema({
         pincode: String,
         phone: String
     },
-    paymentMethod: {
-        type: String,
-        enum: ['cod', 'card', 'upi'],
-        default: 'cod'
-    },
-    paymentStatus: {
-        type: String,
-        enum: ['pending', 'paid', 'failed'],
-        default: 'pending'
-    },
+    paymentMethod: { type: String, enum: ['cod', 'card', 'upi'], default: 'cod' },
+    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+    paymentId: { type: String, default: '' },
+    
+    // Tracking fields
+    trackingNumber: { type: String, default: '' },
+    courierName: { type: String, default: '' },
+    estimatedDelivery: { type: Date },
+    trackingHistory: [trackingHistorySchema],
+    
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now }
 });
 
-// Generate unique order ID before saving
 orderSchema.pre('save', async function(next) {
     if (!this.orderId) {
         const date = new Date();

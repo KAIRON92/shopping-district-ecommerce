@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add/Edit Product | Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+        }
+        .admin-container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: rgba(20,20,35,0.95);
+            border-right: 1px solid #ff6b35;
+            padding: 30px 20px;
+        }
+        .sidebar h2 { color: #ff6b35; margin-bottom: 30px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; max-height: 100vh; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .form-card {
+            background: rgba(20,20,35,0.8);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .form-card h3 {
+            color: #ff6b35;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,107,53,0.3);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffb347;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,107,53,0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        /* Image Upload Section */
+        .image-upload-area {
+            border: 2px dashed rgba(255,107,53,0.5);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .image-upload-area:hover { border-color: #ff6b35; background: rgba(255,107,53,0.05); }
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .image-preview {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #ff6b35;
+            background: #1a1a2e;
+        }
+        .image-preview img { width: 100%; height: 100px; object-fit: cover; }
+        .image-preview .main-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: #ff6b35;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+        .image-preview .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.7);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+        .image-preview .set-main {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background: #ff6b35;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 10px;
+            cursor: pointer;
+            color: white;
+        }
+        
+        /* Specifications */
+        .spec-row, .feature-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .spec-row input, .feature-row input {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,107,53,0.3);
+            border-radius: 8px;
+            color: white;
+        }
+        .add-btn {
+            background: #ff6b35;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+        }
+        .remove-spec, .remove-feature {
+            background: #f44336;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            color: white;
+        }
+        .save-btn {
+            background: linear-gradient(135deg, #ff6b35, #ffb347);
+            padding: 14px 30px;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 15px;
+        }
+        .cancel-btn {
+            background: rgba(255,255,255,0.1);
+            padding: 14px 30px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4caf50;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1100;
+            display: none;
+        }
+        .upload-progress {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 20px 40px;
+            border-radius: 20px;
+            z-index: 1200;
+            display: none;
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 80px; padding: 20px 10px; }
+            .sidebar h2 { font-size: 16px; text-align: center; }
+            .sidebar a span { display: none; }
+            .spec-row, .feature-row { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="sidebar">
+            <h2><i class="fas fa-store"></i> Admin</h2>
+            <a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="admin-products.html" class="active"><i class="fas fa-box"></i> Products</a>
+            <a href="admin-categories.html"><i class="fas fa-tags"></i> Categories</a>
+            <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="admin-users.html"><i class="fas fa-users"></i> Users</a>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <h1 id="pageTitle">Add New Product</h1>
+                <button class="cancel-btn" onclick="location.href='admin-products.html'"><i class="fas fa-arrow-left"></i> Back to Products</button>
+            </div>
+            
+            <form id="productForm">
+                <!-- Basic Info -->
+                <div class="form-card">
+                    <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select id="productCategory" required>
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Selling Price (₹) *</label>
+                            <input type="number" id="productPrice" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Compare Price (MRP) (₹)</label>
+                            <input type="number" id="productComparePrice">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Stock Quantity</label>
+                            <input type="number" id="productStock" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label>Brand</label>
+                            <input type="text" id="productBrand" placeholder="e.g., Nike, Apple, Samsung">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Images Section -->
+                <div class="form-card">
+                    <h3><i class="fas fa-images"></i> Product Images</h3>
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 48px;"></i>
+                        <p>Click to upload images (PNG, JPG, JPEG) - Max 5MB each</p>
+                        <p style="font-size: 12px; margin-top: 5px;">You can select multiple images at once</p>
+                        <input type="file" id="imageInput" multiple accept="image/*" style="display: none;">
+                    </div>
+                    <div class="image-preview-grid" id="imagePreviewGrid">
+                        <div style="text-align: center; padding: 20px; color: #888;">No images added yet</div>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Or Enter Image URLs (one per line)</label>
+                        <textarea id="imageUrls" rows="3" placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"></textarea>
+                        <button type="button" class="add-btn" id="addUrlBtn" style="margin-top: 10px;">Add URLs</button>
+                    </div>
+                </div>
+                
+                <!-- Description -->
+                <div class="form-card">
+                    <h3><i class="fas fa-align-left"></i> Product Description</h3>
+                    <div class="form-group">
+                        <label>Short Description (for cards)</label>
+                        <textarea id="shortDescription" rows="2" placeholder="Brief description for product cards..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Description</label>
+                        <textarea id="fullDescription" rows="6" placeholder="Detailed product description..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Specifications -->
+                <div class="form-card">
+                    <h3><i class="fas fa-list-ul"></i> Specifications</h3>
+                    <div id="specsContainer"></div>
+                    <button type="button" class="add-btn" id="addSpecBtn"><i class="fas fa-plus"></i> Add Specification</button>
+                </div>
+                
+                <!-- Features -->
+                <div class="form-card">
+                    <h3><i class="fas fa-star"></i> Key Features</h3>
+                    <div id="featuresContainer"></div>
+                    <button type="button" class="add-btn" id="addFeatureBtn"><i class="fas fa-plus"></i> Add Feature</button>
+                </div>
+                
+                <!-- Additional Details -->
+                <div class="form-card">
+                    <h3><i class="fas fa-truck"></i> Shipping & Returns</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Weight</label>
+                            <input type="text" id="productWeight" placeholder="e.g., 500g, 1kg">
+                        </div>
+                        <div class="form-group">
+                            <label>Dimensions</label>
+                            <input type="text" id="productDimensions" placeholder="e.g., 10x5x2 cm">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Warranty</label>
+                        <input type="text" id="productWarranty" value="1 Year">
+                    </div>
+                    <div class="form-group">
+                        <label>Return Policy</label>
+                        <input type="text" id="productReturnPolicy" value="30 days return policy">
+                    </div>
+                </div>
+                
+                <!-- Settings -->
+                <div class="form-card">
+                    <h3><i class="fas fa-cog"></i> Display Settings</h3>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showOnHomepage" checked>
+                        <label>Show on Homepage</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showPrice" checked>
+                        <label>Show Price</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="featured">
+                        <label>Featured Product</label>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <button type="submit" class="save-btn"><i class="fas fa-save"></i> Save Product</button>
+                    <button type="button" class="cancel-btn" onclick="location.href='admin-products.html'">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="upload-progress" id="uploadProgress">
+        <i class="fas fa-spinner fa-pulse"></i> Uploading images...
+    </div>
+    <div class="toast" id="toast">Product saved!</div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('adminToken');
+        
+        if (!token) window.location.href = 'admin-login.html';
+        
+        let productImages = [];
+        let specifications = [];
+        let features = [];
+        let editProductId = null;
+        
+        // Load categories
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_URL}/admin/categories`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const categories = await response.json();
+                const select = document.getElementById('productCategory');
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.name;
+                    option.textContent = cat.name.charAt(0).toUpperCase() + cat.name.slice(1);
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading categories');
+            }
+        }
+        
+        // Check if editing existing product
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        if (productId) {
+            editProductId = productId;
+            document.getElementById('pageTitle').innerText = 'Edit Product';
+            loadProductData(productId);
+        }
+        
+        async function loadProductData(id) {
+            try {
+                const response = await fetch(`${API_URL}/admin/products/${id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const product = await response.json();
+                
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productComparePrice').value = product.comparePrice || '';
+                document.getElementById('productStock').value = product.stock || 10;
+                document.getElementById('productBrand').value = product.brand || '';
+                document.getElementById('shortDescription').value = product.shortDescription || '';
+                document.getElementById('fullDescription').value = product.fullDescription || '';
+                document.getElementById('productWeight').value = product.weight || '';
+                document.getElementById('productDimensions').value = product.dimensions || '';
+                document.getElementById('productWarranty').value = product.warranty || '1 Year';
+                document.getElementById('productReturnPolicy').value = product.returnPolicy || '30 days return policy';
+                document.getElementById('showOnHomepage').checked = product.showOnHomepage !== false;
+                document.getElementById('showPrice').checked = product.showPrice !== false;
+                document.getElementById('featured').checked = product.featured || false;
+                
+                // Load images
+                if (product.images && product.images.length) {
+                    productImages = product.images;
+                    renderImagePreviews();
+                }
+                
+                // Load specifications
+                if (product.specifications && product.specifications.length) {
+                    specifications = product.specifications;
+                    renderSpecifications();
+                }
+                
+                // Load features
+                if (product.features && product.features.length) {
+                    features = product.features;
+                    renderFeatures();
+                }
+            } catch (error) {
+                console.error('Error loading product');
+            }
+        }
+        
+        // ========== IMAGE UPLOAD HANDLING ==========
+        async function uploadImages(files) {
+            const formData = new FormData();
+            for (let file of files) {
+                formData.append('images', file);
+            }
+            
+            document.getElementById('uploadProgress').style.display = 'block';
+            
+            try {
+                const response = await fetch(`${API_URL}/upload`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.images) {
+                    for (let img of data.images) {
+                        productImages.push({
+                            url: img.url,
+                            alt: '',
+                            isMain: productImages.length === 0
+                        });
+                    }
+                    renderImagePreviews();
+                    showToast(`${data.images.length} image(s) uploaded successfully!`);
+                } else {
+                    showToast('Upload failed: ' + (data.message || 'Unknown error'), true);
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showToast('Error uploading images', true);
+            } finally {
+                document.getElementById('uploadProgress').style.display = 'none';
+            }
+        }
+        
+        document.getElementById('imageUploadArea').addEventListener('click', () => {
+            document.getElementById('imageInput').click();
+        });
+        
+        document.getElementById('imageInput').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                uploadImages(files);
+            }
+            e.target.value = '';
+        });
+        
+        document.getElementById('addUrlBtn').addEventListener('click', () => {
+            const urls = document.getElementById('imageUrls').value.split('\n').filter(url => url.trim());
+            for (let url of urls) {
+                if (url.trim() && !productImages.some(img => img.url === url.trim())) {
+                    productImages.push({
+                        url: url.trim(),
+                        alt: '',
+                        isMain: productImages.length === 0
+                    });
+                }
+            }
+            renderImagePreviews();
+            document.getElementById('imageUrls').value = '';
+            showToast(`${urls.length} URL(s) added!`);
+        });
+        
+        function renderImagePreviews() {
+            const grid = document.getElementById('imagePreviewGrid');
+            if (productImages.length === 0) {
+                grid.innerHTML = '<div style="text-align: center; padding: 20px; color: #888;">No images added yet</div>';
+                return;
+            }
+            
+            grid.innerHTML = productImages.map((img, index) => `
+                <div class="image-preview">
+                    ${img.isMain ? '<div class="main-badge">Main Image</div>' : ''}
+                    <img src="${img.url}" alt="${img.alt}" onerror="this.src='https://via.placeholder.com/120?text=Error'">
+                    <button class="remove-image" onclick="removeImage(${index})"><i class="fas fa-times"></i></button>
+                    ${!img.isMain ? `<button class="set-main" onclick="setMainImage(${index})">Set Main</button>` : ''}
+                </div>
+            `).join('');
+        }
+        
+        function removeImage(index) {
+            productImages.splice(index, 1);
+            if (productImages.length > 0 && !productImages.some(img => img.isMain)) {
+                productImages[0].isMain = true;
+            }
+            renderImagePreviews();
+        }
+        
+        function setMainImage(index) {
+            productImages.forEach(img => img.isMain = false);
+            productImages[index].isMain = true;
+            renderImagePreviews();
+        }
+        
+        // ========== SPECIFICATIONS ==========
+        function renderSpecifications() {
+            const container = document.getElementById('specsContainer');
+            if (specifications.length === 0) {
+                container.innerHTML = `
+                    <div class="spec-row">
+                        <input type="text" placeholder="Specification (e.g., Brand)" id="specLabel0">
+                        <input type="text" placeholder="Value (e.g., Nike)" id="specValue0">
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = specifications.map((spec, index) => `
+                <div class="spec-row">
+                    <input type="text" placeholder="Specification" value="${spec.label}" class="spec-label-${index}">
+                    <input type="text" placeholder="Value" value="${spec.value}" class="spec-value-${index}">
+                    <button type="button" class="remove-spec" onclick="removeSpec(${index})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+        
+        function addSpec() {
+            specifications.push({ label: '', value: '' });
+            renderSpecifications();
+        }
+        
+        function removeSpec(index) {
+            specifications.splice(index, 1);
+            renderSpecifications();
+        }
+        
+        // ========== FEATURES ==========
+        function renderFeatures() {
+            const container = document.getElementById('featuresContainer');
+            if (features.length === 0) {
+                container.innerHTML = `
+                    <div class="feature-row">
+                        <input type="text" placeholder="Feature (e.g., Fast Charging)" id="feature0">
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = features.map((feature, index) => `
+                <div class="feature-row">
+                    <input type="text" placeholder="Feature" value="${feature.title}" class="feature-${index}">
+                    <button type="button" class="remove-feature" onclick="removeFeature(${index})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+        
+        function addFeature() {
+            features.push({ title: '' });
+            renderFeatures();
+        }
+        
+        function removeFeature(index) {
+            features.splice(index, 1);
+            renderFeatures();
+        }
+        
+        // ========== SAVE PRODUCT ==========
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Collect specifications
+            const specRows = document.querySelectorAll('#specsContainer .spec-row');
+            if (specRows.length > 0 && specifications.length === 0) {
+                specifications = [];
+                specRows.forEach((row, idx) => {
+                    const label = row.querySelector(`input[placeholder="Specification"]`)?.value || row.querySelector(`.spec-label-${idx}`)?.value;
+                    const value = row.querySelector(`input[placeholder="Value"]`)?.value || row.querySelector(`.spec-value-${idx}`)?.value;
+                    if (label && value) specifications.push({ label, value });
+                });
+            }
+            
+            // Collect features
+            const featureRows = document.querySelectorAll('#featuresContainer .feature-row');
+            if (featureRows.length > 0 && features.length === 0) {
+                features = [];
+                featureRows.forEach((row, idx) => {
+                    const title = row.querySelector(`input[placeholder="Feature"]`)?.value || row.querySelector(`.feature-${idx}`)?.value;
+                    if (title) features.push({ title });
+                });
+            }
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                price: parseInt(document.getElementById('productPrice').value),
+                comparePrice: parseInt(document.getElementById('productComparePrice').value) || 0,
+                category: document.getElementById('productCategory').value,
+                stock: parseInt(document.getElementById('productStock').value),
+                brand: document.getElementById('productBrand').value,
+                shortDescription: document.getElementById('shortDescription').value,
+                fullDescription: document.getElementById('fullDescription').value,
+                images: productImages,
+                specifications: specifications,
+                features: features,
+                weight: document.getElementById('productWeight').value,
+                dimensions: document.getElementById('productDimensions').value,
+                warranty: document.getElementById('productWarranty').value,
+                returnPolicy: document.getElementById('productReturnPolicy').value,
+                showOnHomepage: document.getElementById('showOnHomepage').checked,
+                showPrice: document.getElementById('showPrice').checked,
+                featured: document.getElementById('featured').checked
+            };
+            
+            try {
+                let url = `${API_URL}/admin/products`;
+                let method = 'POST';
+                if (editProductId) {
+                    url = `${API_URL}/admin/products/${editProductId}`;
+                    method = 'PUT';
+                }
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(productData)
+                });
+                
+                if (response.ok) {
+                    showToast('Product saved successfully!');
+                    setTimeout(() => {
+                        window.location.href = 'admin-products.html';
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    showToast(error.message || 'Failed to save product', true);
+                }
+            } catch (error) {
+                showToast('Error saving product', true);
+            }
+        });
+        
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.background = isError ? '#f44336' : '#4caf50';
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+        
+        document.getElementById('addSpecBtn').addEventListener('click', addSpec);
+        document.getElementById('addFeatureBtn').addEventListener('click', addFeature);
+        
+        loadCategories();
+        renderSpecifications();
+        renderFeatures();
+    </script>
+</body>
+</html>

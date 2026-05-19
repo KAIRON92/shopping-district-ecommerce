@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a1a; color: #fff; }
+        .admin-container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: rgba(20,20,35,0.95);
+            border-right: 1px solid #ff6b35;
+            padding: 30px 20px;
+        }
+        .sidebar h2 { color: #ff6b35; margin-bottom: 30px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .main-content { flex: 1; padding: 30px; overflow-x: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .logout-btn { background: rgba(255,107,53,0.2); border: 1px solid #ff6b35; padding: 8px 20px; border-radius: 40px; cursor: pointer; }
+        
+        table { width: 100%; border-collapse: collapse; background: rgba(20,20,35,0.8); border-radius: 20px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .role-select {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #ff6b35;
+            border-radius: 20px;
+            padding: 5px 10px;
+            color: white;
+            cursor: pointer;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #ff6b35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="sidebar">
+            <h2><i class="fas fa-store"></i> Admin</h2>
+            <a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="admin-products.html"><i class="fas fa-box"></i> Products</a>
+            <a href="admin-categories.html"><i class="fas fa-tags"></i> Categories</a>
+            <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="admin-users.html" class="active"><i class="fas fa-users"></i> Users</a>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <h1>Manage Users</h1>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr><th></th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="usersList">
+                        <tr><td colspan="7" style="text-align:center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('adminToken');
+        
+        if (!token) window.location.href = 'admin-login.html';
+        
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_URL}/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const users = await response.json();
+                renderUsers(users);
+            } catch (error) {
+                document.getElementById('usersList').innerHTML = '<tr><td colspan="7">Error loading users</td></tr>';
+            }
+        }
+        
+        function renderUsers(users) {
+            const tbody = document.getElementById('usersList');
+            if (!users.length) {
+                tbody.innerHTML = '<tr><td colspan="7">No users found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td><div class="user-avatar">${user.name.charAt(0).toUpperCase()}</div></td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone || 'N/A'}</td>
+                    <td>
+                        <select class="role-select" onchange="updateUserRole('${user._id}', this.value)">
+                            <option value="user" ${user.role === 'user' ? 'selected' : ''}>User</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+                    </td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <button class="view-btn" onclick="viewUserOrders('${user._id}')" style="background:#2874f0; border:none; padding:5px 12px; border-radius:6px; cursor:pointer;">Orders</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function updateUserRole(userId, role) {
+            try {
+                const response = await fetch(`${API_URL}/admin/users/${userId}/role`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ role })
+                });
+                if (response.ok) {
+                    showToast('User role updated!');
+                } else {
+                    showToast('Failed to update role', true);
+                }
+            } catch (error) {
+                showToast('Error updating role', true);
+            }
+        }
+        
+        function viewUserOrders(userId) {
+            showToast('View orders feature coming soon');
+        }
+        
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.textContent = msg;
+            toast.style.cssText = `position:fixed; bottom:20px; right:20px; background:${isError ? '#f44336' : '#4caf50'}; color:white; padding:12px 24px; border-radius:8px; z-index:1100;`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'admin-login.html';
+        });
+        
+        loadUsers();
+    </script>
+</body>
+</html>

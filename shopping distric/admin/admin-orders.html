@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders | Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a1a; color: #fff; }
+        .admin-container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: rgba(20,20,35,0.95);
+            border-right: 1px solid #ff6b35;
+            padding: 30px 20px;
+        }
+        .sidebar h2 { color: #ff6b35; margin-bottom: 30px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .main-content { flex: 1; padding: 30px; overflow-x: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .logout-btn { background: rgba(255,107,53,0.2); border: 1px solid #ff6b35; padding: 8px 20px; border-radius: 40px; cursor: pointer; }
+        
+        table { width: 100%; border-collapse: collapse; background: rgba(20,20,35,0.8); border-radius: 20px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .status-select {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #ff6b35;
+            border-radius: 20px;
+            padding: 5px 10px;
+            color: white;
+            cursor: pointer;
+        }
+        .status-pending { color: #ff9800; }
+        .status-confirmed { color: #2196f3; }
+        .status-processing { color: #9c27b0; }
+        .status-shipped { color: #00bcd4; }
+        .status-delivered { color: #4caf50; }
+        .status-cancelled { color: #f44336; }
+        .view-btn {
+            background: #2874f0;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            width: 500px;
+            max-width: 90%;
+            border: 1px solid #ff6b35;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content h3 { color: #ff6b35; margin-bottom: 20px; }
+        .order-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .close-modal {
+            background: #ff6b35;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="sidebar">
+            <h2><i class="fas fa-store"></i> Admin</h2>
+            <a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="admin-products.html"><i class="fas fa-box"></i> Products</a>
+            <a href="admin-categories.html"><i class="fas fa-tags"></i> Categories</a>
+            <a href="admin-orders.html" class="active"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="admin-users.html"><i class="fas fa-users"></i> Users</a>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <h1>Manage Orders</h1>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="ordersList">
+                        <tr><td colspan="6" style="text-align:center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-receipt"></i> Order Details</h3>
+            <div id="orderDetails"></div>
+            <div style="text-align: center;">
+                <button class="close-modal" id="closeOrderModal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('adminToken');
+        
+        if (!token) window.location.href = 'admin-login.html';
+        
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${API_URL}/admin/orders`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const orders = await response.json();
+                renderOrders(orders);
+            } catch (error) {
+                document.getElementById('ordersList').innerHTML = '<tr><td colspan="6">Error loading orders</td></tr>';
+            }
+        }
+        
+        function renderOrders(orders) {
+            const tbody = document.getElementById('ordersList');
+            if (!orders.length) {
+                tbody.innerHTML = '<tr><td colspan="6">No orders found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td>${order.orderId}</td>
+                    <td>${order.shippingAddress?.fullName || 'N/A'}</td>
+                    <td>₹${order.finalAmount.toLocaleString('en-IN')}</td>
+                    <td>
+                        <select class="status-select status-${order.status}" onchange="updateOrderStatus('${order.orderId}', this.value)">
+                            <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="confirmed" ${order.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                            <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>Processing</option>
+                            <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                            <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                            <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                        </select>
+                    </td>
+                    <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                    <td><button class="view-btn" onclick="viewOrder('${order.orderId}')">View</button></td>
+                </tr>
+            `).join('');
+        }
+        
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const response = await fetch(`${API_URL}/admin/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ status })
+                });
+                if (response.ok) {
+                    showToast('Order status updated!');
+                    loadOrders();
+                } else {
+                    showToast('Failed to update', true);
+                }
+            } catch (error) {
+                showToast('Error updating status', true);
+            }
+        }
+        
+        async function viewOrder(orderId) {
+            try {
+                const response = await fetch(`${API_URL}/orders/${orderId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const order = await response.json();
+                
+                let itemsHtml = '';
+                order.items.forEach(item => {
+                    itemsHtml += `<div class="order-detail-row"><span>${item.productName}</span><span>₹${item.price} x ${item.quantity} = ₹${item.price * item.quantity}</span></div>`;
+                });
+                
+                document.getElementById('orderDetails').innerHTML = `
+                    <div class="order-detail-row"><strong>Order ID:</strong> <span>${order.orderId}</span></div>
+                    <div class="order-detail-row"><strong>Customer:</strong> <span>${order.shippingAddress?.fullName || 'N/A'}</span></div>
+                    <div class="order-detail-row"><strong>Phone:</strong> <span>${order.shippingAddress?.phone || 'N/A'}</span></div>
+                    <div class="order-detail-row"><strong>Address:</strong> <span>${order.shippingAddress?.address || 'N/A'}</span></div>
+                    <div class="order-detail-row"><strong>Payment Method:</strong> <span>${order.paymentMethod === 'cod' ? 'Cash on Delivery' : order.paymentMethod}</span></div>
+                    <div class="order-detail-row"><strong>Order Date:</strong> <span>${new Date(order.createdAt).toLocaleString()}</span></div>
+                    <div style="margin: 15px 0;"><strong>Items:</strong></div>
+                    ${itemsHtml}
+                    <div class="order-detail-row" style="font-weight: bold; border-top: 2px solid #ff6b35;"><strong>Total Amount:</strong> <span>₹${order.finalAmount.toLocaleString('en-IN')}</span></div>
+                `;
+                document.getElementById('orderModal').style.display = 'flex';
+            } catch (error) {
+                showToast('Error loading order details', true);
+            }
+        }
+        
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.textContent = msg;
+            toast.style.cssText = `position:fixed; bottom:20px; right:20px; background:${isError ? '#f44336' : '#4caf50'}; color:white; padding:12px 24px; border-radius:8px; z-index:1100;`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        document.getElementById('closeOrderModal').addEventListener('click', () => {
+            document.getElementById('orderModal').style.display = 'none';
+        });
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'admin-login.html';
+        });
+        
+        loadOrders();
+    </script>
+</body>
+</html>

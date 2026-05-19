@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Address Book | Shopping District</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f5f5f5; }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 5%;
+            background: linear-gradient(135deg, #eb8f2d, #dd4d0a);
+            color: white;
+        }
+        .logo { font-size: 1.6rem; font-weight: 700; cursor: pointer; }
+        .logo i { color: white; margin-right: 8px; }
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #2874f0; text-decoration: none; }
+        .section-card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        .section-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; border-bottom: 2px solid #dd4d0a; padding-bottom: 10px; }
+        .address-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+        }
+        .address-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+        .address-name { font-weight: 600; }
+        .address-badge { background: #e0e0e0; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; }
+        .address-badge.default { background: #dd4d0a; color: white; }
+        .address-details { font-size: 0.85rem; color: #666; margin-bottom: 10px; }
+        .address-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-edit, .btn-delete, .btn-default { padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-edit { background: #2874f0; color: white; border: none; }
+        .btn-delete { background: none; border: 1px solid #f44336; color: #f44336; }
+        .btn-default { background: none; border: 1px solid #4caf50; color: #4caf50; }
+        .add-btn { background: #dd4d0a; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; margin-top: 10px; }
+        .empty-msg { text-align: center; padding: 40px; color: #666; }
+        .footer { text-align: center; padding: 1.5rem; background: #fff; margin-top: 40px; color: #878787; }
+        @media (max-width: 600px) {
+            .address-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo" onclick="location.href='index.html'"><i class="fas fa-store"></i> Shopping District</div>
+</nav>
+
+<div class="container">
+    <a href="checkout.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Checkout</a>
+    
+    <div class="section-card">
+        <div class="section-title"><i class="fas fa-map-marker-alt"></i> Saved Addresses</div>
+        <div id="addressList">
+            <div class="empty-msg">Loading addresses...</div>
+        </div>
+        <button class="add-btn" onclick="openAddAddressModal()"><i class="fas fa-plus"></i> Add New Address</button>
+    </div>
+</div>
+
+<!-- Add/Edit Address Modal -->
+<div id="addressModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 16px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid #f0f0f0;">
+            <h3 id="modalTitle">Add New Address</h3>
+            <span onclick="closeModal()" style="font-size: 28px; cursor: pointer;">&times;</span>
+        </div>
+        <div style="padding: 20px 24px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Full Name *</label>
+                <input type="text" id="addrFullName" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Phone Number *</label>
+                <input type="tel" id="addrPhone" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Address Line 1 *</label>
+                <input type="text" id="addrLine1" placeholder="House/Flat/Office No." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Address Line 2</label>
+                <input type="text" id="addrLine2" placeholder="Street/Landmark" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">City *</label>
+                    <input type="text" id="addrCity" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">State *</label>
+                    <input type="text" id="addrState" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">Pincode *</label>
+                    <input type="text" id="addrPincode" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">Address Type</label>
+                    <select id="addrType" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="home">Home</option>
+                        <option value="work">Work</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="addrIsDefault"> Set as default address
+                </label>
+            </div>
+        </div>
+        <div style="padding: 16px 24px 24px; display: flex; gap: 16px; justify-content: flex-end; border-top: 1px solid #f0f0f0;">
+            <button onclick="saveAddress()" style="background: #dd4d0a; border: none; padding: 10px 24px; border-radius: 8px; color: white; cursor: pointer;">Save Address</button>
+            <button onclick="closeModal()" style="background: #fff; border: 1px solid #ddd; padding: 10px 24px; border-radius: 8px; cursor: pointer;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 16px; max-width: 400px; width: 90%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid #f0f0f0;">
+            <h3>Delete Address</h3>
+            <span onclick="closeDeleteModal()" style="font-size: 28px; cursor: pointer;">&times;</span>
+        </div>
+        <div style="padding: 20px 24px;">
+            <p>Are you sure you want to delete this address?</p>
+            <p style="color: #f44336; font-size: 0.8rem; margin-top: 8px;">This action cannot be undone.</p>
+        </div>
+        <div style="padding: 16px 24px 24px; display: flex; gap: 16px; justify-content: flex-end; border-top: 1px solid #f0f0f0;">
+            <button onclick="confirmDelete()" style="background: #f44336; border: none; padding: 10px 24px; border-radius: 8px; color: white; cursor: pointer;">Delete</button>
+            <button onclick="closeDeleteModal()" style="background: #fff; border: 1px solid #ddd; padding: 10px 24px; border-radius: 8px; cursor: pointer;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2025 Shopping District — Premium E-Commerce</p>
+</footer>
+
+<script>
+    const API_URL = 'http://localhost:5000/api';
+    let addresses = [];
+    let editAddressId = null;
+    let deleteAddressId = null;
+    
+    function getToken() { return localStorage.getItem('token'); }
+    
+    async function loadAddresses() {
+        const token = getToken();
+        if (!token) { window.location.href = 'login.html'; return; }
+        
+        try {
+            const response = await fetch(`${API_URL}/address`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            addresses = await response.json();
+            
+            if (addresses.length === 0) {
+                document.getElementById('addressList').innerHTML = '<div class="empty-msg">No saved addresses. Add one to continue checkout.</div>';
+                return;
+            }
+            
+            let html = '';
+            addresses.forEach(addr => {
+                html += `
+                    <div class="address-card">
+                        <div class="address-header">
+                            <span class="address-name">${escapeHtml(addr.fullName)}</span>
+                            <span class="address-badge ${addr.isDefault ? 'default' : ''}">${addr.addressType || 'Home'} ${addr.isDefault ? '• Default' : ''}</span>
+                        </div>
+                        <div class="address-details">
+                            ${escapeHtml(addr.addressLine1)}<br>
+                            ${addr.addressLine2 ? escapeHtml(addr.addressLine2) + '<br>' : ''}
+                            ${escapeHtml(addr.city)}, ${escapeHtml(addr.state)} - ${escapeHtml(addr.pincode)}<br>
+                            Phone: ${escapeHtml(addr.phone)}
+                        </div>
+                        <div class="address-actions">
+                            <button onclick="editAddress('${addr._id}')" class="btn-edit">Edit</button>
+                            <button onclick="deleteAddressPrompt('${addr._id}')" class="btn-delete">Delete</button>
+                            ${!addr.isDefault ? `<button onclick="setDefault('${addr._id}')" class="btn-default">Set as Default</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('addressList').innerHTML = html;
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('addressList').innerHTML = '<div class="empty-msg">Error loading addresses</div>';
+        }
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function openAddAddressModal() {
+        editAddressId = null;
+        document.getElementById('modalTitle').innerText = 'Add New Address';
+        document.getElementById('addrFullName').value = '';
+        document.getElementById('addrPhone').value = '';
+        document.getElementById('addrLine1').value = '';
+        document.getElementById('addrLine2').value = '';
+        document.getElementById('addrCity').value = '';
+        document.getElementById('addrState').value = '';
+        document.getElementById('addrPincode').value = '';
+        document.getElementById('addrType').value = 'home';
+        document.getElementById('addrIsDefault').checked = false;
+        document.getElementById('addressModal').style.display = 'flex';
+    }
+    
+    function editAddress(id) {
+        const addr = addresses.find(a => a._id === id);
+        if (!addr) return;
+        editAddressId = id;
+        document.getElementById('modalTitle').innerText = 'Edit Address';
+        document.getElementById('addrFullName').value = addr.fullName;
+        document.getElementById('addrPhone').value = addr.phone;
+        document.getElementById('addrLine1').value = addr.addressLine1;
+        document.getElementById('addrLine2').value = addr.addressLine2 || '';
+        document.getElementById('addrCity').value = addr.city;
+        document.getElementById('addrState').value = addr.state;
+        document.getElementById('addrPincode').value = addr.pincode;
+        document.getElementById('addrType').value = addr.addressType || 'home';
+        document.getElementById('addrIsDefault').checked = addr.isDefault || false;
+        document.getElementById('addressModal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+        document.getElementById('addressModal').style.display = 'none';
+    }
+    
+    async function saveAddress() {
+        const token = getToken();
+        const addressData = {
+            fullName: document.getElementById('addrFullName').value,
+            phone: document.getElementById('addrPhone').value,
+            addressLine1: document.getElementById('addrLine1').value,
+            addressLine2: document.getElementById('addrLine2').value,
+            city: document.getElementById('addrCity').value,
+            state: document.getElementById('addrState').value,
+            pincode: document.getElementById('addrPincode').value,
+            addressType: document.getElementById('addrType').value,
+            isDefault: document.getElementById('addrIsDefault').checked
+        };
+        
+        if (!addressData.fullName || !addressData.phone || !addressData.addressLine1 || !addressData.city || !addressData.state || !addressData.pincode) {
+            alert('Please fill all required fields');
+            return;
+        }
+        
+        try {
+            let response;
+            if (editAddressId) {
+                response = await fetch(`${API_URL}/address/${editAddressId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(addressData)
+                });
+            } else {
+                response = await fetch(`${API_URL}/address`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(addressData)
+                });
+            }
+            
+            if (response.ok) {
+                alert(editAddressId ? 'Address updated!' : 'Address added!');
+                closeModal();
+                loadAddresses();
+            } else {
+                alert('Failed to save address');
+            }
+        } catch (error) {
+            alert('Error saving address');
+        }
+    }
+    
+    function deleteAddressPrompt(id) {
+        deleteAddressId = id;
+        document.getElementById('deleteModal').style.display = 'flex';
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+        deleteAddressId = null;
+    }
+    
+    async function confirmDelete() {
+        if (!deleteAddressId) return;
+        const token = getToken();
+        try {
+            const response = await fetch(`${API_URL}/address/${deleteAddressId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+                alert('Address deleted');
+                closeDeleteModal();
+                loadAddresses();
+            } else {
+                alert('Failed to delete');
+            }
+        } catch (error) {
+            alert('Error deleting');
+        }
+    }
+    
+    async function setDefault(id) {
+        const token = getToken();
+        try {
+            const response = await fetch(`${API_URL}/address/${id}/default`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+                alert('Default address updated');
+                loadAddresses();
+            } else {
+                alert('Failed to set default');
+            }
+        } catch (error) {
+            alert('Error setting default');
+        }
+    }
+    
+    loadAddresses();
+</script>
+</body>
+</html>

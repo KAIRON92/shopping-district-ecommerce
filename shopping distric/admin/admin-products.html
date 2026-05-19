@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products | Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+        }
+        .admin-container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: rgba(20,20,35,0.95);
+            border-right: 1px solid #ff6b35;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar h2 { color: #ff6b35; margin-bottom: 30px; font-size: 24px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 { font-size: 28px; }
+        .add-btn {
+            background: linear-gradient(135deg, #ff6b35, #ffb347);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #fff;
+        }
+        .logout-btn {
+            background: rgba(255,107,53,0.2);
+            border: 1px solid #ff6b35;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #fff;
+        }
+        
+        /* Products Table */
+        .products-table-wrapper {
+            background: rgba(20,20,35,0.8);
+            border-radius: 20px;
+            overflow-x: auto;
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            background: rgba(255,107,53,0.2);
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .images-preview {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .images-preview img {
+            width: 35px;
+            height: 35px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #ff6b35;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-yes { background: #14b8a6; color: #fff; }
+        .badge-no { background: #ff4444; color: #fff; }
+        .edit-btn, .delete-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 4px;
+            border: none;
+            font-size: 12px;
+        }
+        .edit-btn { background: #2874f0; color: white; }
+        .delete-btn { background: #f44336; color: white; }
+        
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            width: 600px;
+            max-width: 90%;
+            border: 1px solid #ff6b35;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-content h2 { color: #ff6b35; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffb347;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,107,53,0.3);
+            border-radius: 8px;
+            color: white;
+        }
+        .image-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .image-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #ff6b35;
+        }
+        .image-item img { width: 100%; height: 100%; object-fit: cover; }
+        .image-item .main-badge {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: #ff6b35;
+            font-size: 8px;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        .image-item .remove-img {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0,0,0,0.7);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        .save-btn {
+            background: linear-gradient(135deg, #ff6b35, #ffb347);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .cancel-btn {
+            background: rgba(255,255,255,0.1);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            color: white;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4caf50;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1100;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 80px; padding: 20px 10px; }
+            .sidebar h2 { font-size: 16px; text-align: center; }
+            .sidebar a span { display: none; }
+            .main-content { margin-left: 80px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="sidebar">
+            <h2><i class="fas fa-store"></i><span> Admin</span></h2>
+            <a href="admin-dashboard.html"><i class="fas fa-chart-line"></i><span> Dashboard</span></a>
+            <a href="admin-products.html" class="active"><i class="fas fa-box"></i><span> Products</span></a>
+            <a href="admin-categories.html"><i class="fas fa-tags"></i><span> Categories</span></a>
+            <a href="admin-orders.html"><i class="fas fa-shopping-cart"></i><span> Orders</span></a>
+            <a href="admin-users.html"><i class="fas fa-users"></i><span> Users</span></a>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1><i class="fas fa-box"></i> Manage Products</h1>
+                <div>
+                    <button class="add-btn" onclick="location.href='admin-product-add.html'">
+                        <i class="fas fa-plus"></i> Add New Product
+                    </button>
+                    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+            
+            <div class="products-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Category</th>
+                            <th>Images</th>
+                            <th>Stock</th>
+                            <th>Homepage</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsList">
+                        <tr><td colspan="8" style="text-align:center">Loading products...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Edit Product</h2>
+            <input type="hidden" id="editProductId">
+            
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" id="editName">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="editCategory"></select>
+            </div>
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number" id="editPrice">
+                </div>
+                <div class="form-group">
+                    <label>Compare Price (MRP)</label>
+                    <input type="number" id="editComparePrice">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Stock</label>
+                <input type="number" id="editStock">
+            </div>
+            <div class="form-group">
+                <label>Brand</label>
+                <input type="text" id="editBrand">
+            </div>
+            <div class="form-group">
+                <label>Images</label>
+                <div id="editImagesList" class="image-list"></div>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="text" id="newImageUrl" placeholder="Enter image URL" style="flex:1;">
+                    <button type="button" class="add-btn" id="addImageUrlBtn" style="padding: 8px 16px;">Add URL</button>
+                </div>
+                <div class="image-upload-area" style="border: 1px dashed #ff6b35; border-radius: 8px; padding: 10px; text-align: center; margin-top: 10px; cursor: pointer;">
+                    <i class="fas fa-cloud-upload-alt"></i> Click to upload image
+                    <input type="file" id="editImageInput" accept="image/*" style="display: none;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Short Description</label>
+                <textarea id="editShortDesc" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Full Description</label>
+                <textarea id="editFullDesc" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Show on Homepage</label>
+                <select id="editShowHomepage">
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                </select>
+            </div>
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="save-btn" id="saveEditBtn">Save Changes</button>
+                <button class="cancel-btn" id="closeModalBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Product saved!</div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('adminToken');
+        
+        if (!token) window.location.href = 'admin-login.html';
+        
+        let products = [];
+        let categories = [];
+        
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.background = isError ? '#f44336' : '#4caf50';
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+        
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_URL}/admin/categories`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                categories = await response.json();
+                const select = document.getElementById('editCategory');
+                select.innerHTML = '<option value="">Select Category</option>';
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.name;
+                    option.textContent = cat.name.charAt(0).toUpperCase() + cat.name.slice(1);
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading categories');
+            }
+        }
+        
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_URL}/admin/products`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                products = await response.json();
+                renderProducts();
+            } catch (error) {
+                document.getElementById('productsList').innerHTML = '<tr><td colspan="8">Error loading products</td></tr>';
+            }
+        }
+        
+        function renderProducts() {
+            const tbody = document.getElementById('productsList');
+            if (!products || products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center">No products found. Click "Add New Product" to create one.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = products.map(product => `
+                <tr>
+                    <td><img src="${product.image || product.images?.[0]?.url || 'https://via.placeholder.com/50'}" class="product-img" onerror="this.src='https://via.placeholder.com/50'"></td>
+                    <td><strong>${escapeHtml(product.name)}</strong><br><small style="color:#aaa;">${product.brand || ''}</small></td>
+                    <td>₹${product.price.toLocaleString('en-IN')}</td>
+                    <td><span class="badge" style="background:#ff6b35;">${product.category}</span></td>
+                    <td>
+                        <div class="images-preview">
+                            ${(product.images || []).slice(0, 3).map(img => `<img src="${img.url}" onerror="this.src='https://via.placeholder.com/35'">`).join('')}
+                            ${(product.images || []).length > 3 ? `<span>+${product.images.length - 3}</span>` : ''}
+                        </div>
+                    </td>
+                    <td>${product.stock || 10}</td>
+                    <td>${product.showOnHomepage !== false ? '<span class="badge badge-yes">Show</span>' : '<span class="badge badge-no">Hidden</span>'}</td>
+                    <td>
+                        <button class="edit-btn" onclick="openEditModal('${product._id}')"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="delete-btn" onclick="deleteProduct('${product._id}')"><i class="fas fa-trash"></i> Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        async function openEditModal(productId) {
+            const product = products.find(p => p._id === productId);
+            if (!product) return;
+            
+            document.getElementById('editProductId').value = product._id;
+            document.getElementById('editName').value = product.name;
+            document.getElementById('editCategory').value = product.category;
+            document.getElementById('editPrice').value = product.price;
+            document.getElementById('editComparePrice').value = product.comparePrice || '';
+            document.getElementById('editStock').value = product.stock || 10;
+            document.getElementById('editBrand').value = product.brand || '';
+            document.getElementById('editShortDesc').value = product.shortDescription || '';
+            document.getElementById('editFullDesc').value = product.fullDescription || '';
+            document.getElementById('editShowHomepage').value = product.showOnHomepage !== false ? 'true' : 'false';
+            
+            // Store current images in global for editing
+            window.currentEditImages = (product.images || []).map(img => ({ ...img }));
+            renderEditImages();
+            
+            document.getElementById('editModal').style.display = 'flex';
+        }
+        
+        function renderEditImages() {
+            const container = document.getElementById('editImagesList');
+            if (!window.currentEditImages || window.currentEditImages.length === 0) {
+                container.innerHTML = '<div style="color:#888; padding: 10px;">No images added</div>';
+                return;
+            }
+            
+            container.innerHTML = window.currentEditImages.map((img, index) => `
+                <div class="image-item">
+                    <img src="${img.url}" onerror="this.src='https://via.placeholder.com/80'">
+                    ${img.isMain ? '<div class="main-badge">Main</div>' : ''}
+                    <button class="remove-img" onclick="removeEditImage(${index})"><i class="fas fa-times"></i></button>
+                    ${!img.isMain ? `<button onclick="setMainImage(${index})" style="position: absolute; bottom: 2px; left: 2px; background: #ff6b35; border: none; border-radius: 4px; padding: 2px 4px; font-size: 8px; cursor: pointer;">Main</button>` : ''}
+                </div>
+            `).join('');
+        }
+        
+        function removeEditImage(index) {
+            window.currentEditImages.splice(index, 1);
+            if (window.currentEditImages.length > 0 && !window.currentEditImages.some(img => img.isMain)) {
+                window.currentEditImages[0].isMain = true;
+            }
+            renderEditImages();
+        }
+        
+        function setMainImage(index) {
+            window.currentEditImages.forEach(img => img.isMain = false);
+            window.currentEditImages[index].isMain = true;
+            renderEditImages();
+        }
+        
+        document.getElementById('addImageUrlBtn').addEventListener('click', () => {
+            const url = document.getElementById('newImageUrl').value.trim();
+            if (url) {
+                window.currentEditImages.push({
+                    url: url,
+                    isMain: window.currentEditImages.length === 0
+                });
+                renderEditImages();
+                document.getElementById('newImageUrl').value = '';
+                showToast('Image URL added');
+            }
+        });
+        
+        // Image upload for edit modal
+        document.querySelector('#editModal .image-upload-area').addEventListener('click', () => {
+            document.getElementById('editImageInput').click();
+        });
+        
+        document.getElementById('editImageInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                const response = await fetch(`${API_URL}/upload/single`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    window.currentEditImages.push({
+                        url: data.url,
+                        isMain: window.currentEditImages.length === 0
+                    });
+                    renderEditImages();
+                    showToast('Image uploaded!');
+                } else {
+                    showToast('Upload failed', true);
+                }
+            } catch (error) {
+                showToast('Error uploading image', true);
+            }
+            e.target.value = '';
+        });
+        
+        document.getElementById('saveEditBtn').addEventListener('click', async () => {
+            const productId = document.getElementById('editProductId').value;
+            
+            const productData = {
+                name: document.getElementById('editName').value,
+                category: document.getElementById('editCategory').value,
+                price: parseInt(document.getElementById('editPrice').value),
+                comparePrice: parseInt(document.getElementById('editComparePrice').value) || 0,
+                stock: parseInt(document.getElementById('editStock').value),
+                brand: document.getElementById('editBrand').value,
+                shortDescription: document.getElementById('editShortDesc').value,
+                fullDescription: document.getElementById('editFullDesc').value,
+                images: window.currentEditImages || [],
+                showOnHomepage: document.getElementById('editShowHomepage').value === 'true'
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/admin/products/${productId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(productData)
+                });
+                
+                if (response.ok) {
+                    showToast('Product updated successfully!');
+                    document.getElementById('editModal').style.display = 'none';
+                    loadProducts();
+                } else {
+                    const error = await response.json();
+                    showToast(error.message || 'Update failed', true);
+                }
+            } catch (error) {
+                showToast('Error updating product', true);
+            }
+        });
+        
+        async function deleteProduct(productId) {
+            if (!confirm('Are you sure you want to delete this product? This action cannot be undone.')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/admin/products/${productId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    showToast('Product deleted successfully!');
+                    loadProducts();
+                } else {
+                    showToast('Failed to delete product', true);
+                }
+            } catch (error) {
+                showToast('Error deleting product', true);
+            }
+        }
+        
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            document.getElementById('editModal').style.display = 'none';
+        });
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'admin-login.html';
+        });
+        
+        // Close modal on outside click
+        window.onclick = (event) => {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+        
+        // Initialize
+        loadCategories();
+        loadProducts();
+    </script>
+</body>
+</html>

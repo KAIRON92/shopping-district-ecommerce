@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Tracking | Shopping District</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f5f5f5;
+            color: #212121;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 5%;
+            background: linear-gradient(135deg, #eb8f2d, #dd4d0a);
+            color: white;
+        }
+        .logo { font-size: 1.6rem; font-weight: 700; cursor: pointer; }
+        .logo i { color: white; margin-right: 8px; }
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        .tracking-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .order-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .order-id {
+            font-size: 1.2rem;
+            color: #dd4d0a;
+            font-weight: bold;
+        }
+        .tracking-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 40px 0;
+            position: relative;
+            flex-wrap: wrap;
+        }
+        .tracking-steps::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 80px;
+        }
+        .step-icon {
+            width: 60px;
+            height: 60px;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            color: #999;
+            font-size: 1.5rem;
+        }
+        .step.completed .step-icon { background: #4caf50; color: white; }
+        .step.active .step-icon { background: #dd4d0a; color: white; box-shadow: 0 0 0 5px rgba(221,77,10,0.2); }
+        .step-label { font-size: 0.8rem; font-weight: 500; }
+        .step.completed .step-label { color: #4caf50; }
+        .step.active .step-label { color: #dd4d0a; font-weight: bold; }
+        .info-box { background: #f8f8f8; border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .info-label { color: #666; font-size: 0.85rem; }
+        .info-value { font-weight: 500; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-pending { background: #fff3e0; color: #ff9800; }
+        .status-confirmed { background: #e3f2fd; color: #2196f3; }
+        .status-processing { background: #f3e5f5; color: #9c27b0; }
+        .status-shipped { background: #e0f7fa; color: #00bcd4; }
+        .status-delivered { background: #e8f5e9; color: #4caf50; }
+        .btn-back, .btn-track {
+            background: #2874f0;
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .footer { text-align: center; padding: 1.5rem; background: #fff; margin-top: 40px; }
+        @media (max-width: 600px) {
+            .tracking-steps { flex-direction: column; gap: 20px; }
+            .tracking-steps::before { display: none; }
+            .step { display: flex; align-items: center; gap: 15px; text-align: left; }
+            .step-icon { margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo" onclick="location.href='index.html'"><i class="fas fa-store"></i> Shopping District</div>
+</nav>
+
+<div class="container">
+    <div id="trackingContent">
+        <div style="text-align: center; padding: 60px;">
+            <i class="fas fa-spinner fa-pulse" style="font-size: 40px;"></i>
+            <p>Loading tracking information...</p>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2025 Shopping District — Premium E-Commerce</p>
+</footer>
+
+<script>
+    const API_URL = 'http://localhost:5000/api';
+    
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+    
+    async function loadTracking() {
+        const orderId = getQueryParam('orderId');
+        const token = localStorage.getItem('token');
+        
+        if (!orderId || !token) {
+            document.getElementById('trackingContent').innerHTML = '<div class="tracking-card"><p style="color: red;">Order ID not found. Please login again.</p><a href="login.html" class="btn-back" style="margin-top: 20px; display: inline-block;">Login</a></div>';
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_URL}/orders/tracking/${orderId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (!response.ok) {
+                if (response.status === 404) {
+                    document.getElementById('trackingContent').innerHTML = '<div class="tracking-card"><p style="color: red;">Order not found</p><a href="my-orders.html" class="btn-back" style="margin-top: 20px; display: inline-block;">Back to Orders</a></div>';
+                } else {
+                    throw new Error('Failed to load tracking');
+                }
+                return;
+            }
+            
+            const tracking = await response.json();
+            renderTracking(tracking);
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('trackingContent').innerHTML = '<div class="tracking-card"><p style="color: red;">Error loading tracking information. Please try again later.</p></div>';
+        }
+    }
+    
+    function renderTracking(tracking) {
+        const statusClass = `status-${tracking.status}`;
+        
+        let stepsHtml = '';
+        const steps = [
+            { key: 'pending', label: 'Order Placed', icon: 'fa-clock' },
+            { key: 'confirmed', label: 'Confirmed', icon: 'fa-check' },
+            { key: 'processing', label: 'Processing', icon: 'fa-cogs' },
+            { key: 'shipped', label: 'Shipped', icon: 'fa-truck' },
+            { key: 'delivered', label: 'Delivered', icon: 'fa-home' }
+        ];
+        
+        const currentIndex = steps.findIndex(s => s.key === tracking.status);
+        
+        steps.forEach((step, index) => {
+            let stepClass = '';
+            if (index < currentIndex) stepClass = 'completed';
+            if (index === currentIndex) stepClass = 'active';
+            
+            stepsHtml += `
+                <div class="step ${stepClass}">
+                    <div class="step-icon"><i class="fas ${step.icon}"></i></div>
+                    <div class="step-label">${step.label}</div>
+                </div>
+            `;
+        });
+        
+        const estimatedDelivery = tracking.estimatedDelivery ? new Date(tracking.estimatedDelivery).toLocaleDateString('en-IN') : 'Will be updated soon';
+        
+        const html = `
+            <div class="tracking-card">
+                <div class="order-header">
+                    <div class="order-id">Order #${tracking.orderId}</div>
+                    <div class="status-badge ${statusClass}" style="margin-top: 10px;">${tracking.status.toUpperCase()}</div>
+                </div>
+                
+                <div class="tracking-steps">
+                    ${stepsHtml}
+                </div>
+                
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Tracking Number</span>
+                        <span class="info-value">${tracking.trackingNumber || 'Not assigned yet'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Courier Partner</span>
+                        <span class="info-value">${tracking.courierName || 'To be assigned'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Estimated Delivery</span>
+                        <span class="info-value">${estimatedDelivery}</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <a href="order-details.html?orderId=${tracking.orderId}" class="btn-back">Back to Order Details</a>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('trackingContent').innerHTML = html;
+    }
+    
+    document.addEventListener('DOMContentLoaded', loadTracking);
+</script>
+</body>
+</html>

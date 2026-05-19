@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Shopping District</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a, #1a1a2e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            background: rgba(20,20,35,0.95);
+            border-radius: 20px;
+            padding: 40px;
+            width: 400px;
+            border: 1px solid #ff6b35;
+        }
+        h1 { text-align: center; margin-bottom: 30px; color: #ff6b35; }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #ff6b35;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ff6b35, #ffb347);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .error { color: #ff4444; text-align: center; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1><i class="fas fa-shield-alt"></i> Admin Login</h1>
+        <input type="email" id="email" placeholder="Admin Email">
+        <input type="password" id="password" placeholder="Password">
+        <button id="loginBtn">Login →</button>
+        <div class="error" id="errorMsg"></div>
+    </div>
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                document.getElementById('errorMsg').innerText = 'Please fill all fields';
+                document.getElementById('errorMsg').style.display = 'block';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Check if user is admin
+                    const adminCheck = await fetch(`${API_URL}/admin/dashboard`, {
+                        headers: { 'Authorization': `Bearer ${data.token}` }
+                    });
+                    
+                    if (adminCheck.ok) {
+                        localStorage.setItem('adminToken', data.token);
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        document.getElementById('errorMsg').innerText = 'Not an admin account';
+                        document.getElementById('errorMsg').style.display = 'block';
+                    }
+                } else {
+                    document.getElementById('errorMsg').innerText = data.message || 'Login failed';
+                    document.getElementById('errorMsg').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('errorMsg').innerText = 'Server error';
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
